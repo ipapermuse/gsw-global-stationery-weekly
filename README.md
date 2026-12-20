@@ -1,7 +1,7 @@
 # GSW — Global Stationery Weekly
 # GSW 全球文具週報
 
-**Company website / 公司網站:** [iPapershop](https://ipapershop.com.tw) — built by iPaper®, Taichung, Taiwan. / 由台中 iPaper® 製作。
+**Company website / 公司網站:** [iPapershop](https://ipapershop.com.tw) — built by iPaper®, Taichung, Taiwan (24.183177, 120.647252). / 由台灣台中 iPaper® 製作（店面 GPS：24.183177, 120.647252）。
 
 **Live site / 線上網站:** https://gsw.ipaper.dpdns.org/
 
@@ -16,7 +16,7 @@ a global view, not only local news. It is published by iPaper®, an independent
 bookstore and paper maker in Fengjia, Taichung, Taiwan.
 
 GSW 是中英雙語的全球文具週報：鋼筆、筆記本、紙品、手帳、印章、文具店與
-活動，給台灣讀者一個全球視野，不只看本地新聞。由台中逢甲獨立書店、
+活動，給台灣讀者一個全球視野，不只看本地新聞。由台灣台中逢甲獨立書店、
 紙品製造者 iPaper® 發行。
 
 ## How an issue is built / 每一期怎麼做
