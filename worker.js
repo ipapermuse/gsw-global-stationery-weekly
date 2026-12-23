@@ -1,5 +1,5 @@
 const YT=id=>`https://img.youtube.com/vi/${id}/hqdefault.jpg`;
-const gen=(cap,sub,c1,c2)=>["data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="900" height="675"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="900" height="675" fill="url(#g)"/><rect x="90" y="90" width="720" height="495" fill="#fffdf7" stroke="#171512" stroke-width="3"/><text x="450" y="300" text-anchor="middle" font-family="serif" font-size="52" fill="#171512">${cap}</text><text x="450" y="370" text-anchor="middle" font-family="sans-serif" font-size="28" fill="#6b6252">${sub}</text><text x="450" y="520" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#a07c2c">GSW 示意圖 · Muse 自製</text></svg>`),cap+"（示意圖）","示意圖","https://gsw.ipaper.dpdns.org/"];
+const gen=(cap,sub,c1,c2)=>["data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="900" height="675"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="900" height="675" fill="url(#g)"/><rect x="90" y="90" width="720" height="495" fill="#fffdf7" stroke="#171512" stroke-width="3"/><text x="450" y="300" text-anchor="middle" font-family="serif" font-size="52" fill="#171512">${cap}</text><text x="450" y="370" text-anchor="middle" font-family="sans-serif" font-size="28" fill="#6b6252">${sub}</text><text x="450" y="520" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#a07c2c">GSW 示意圖 · Muse 自製</text></svg>`),cap+"（示意圖）","示意圖",""];
 const orig=(url,cap,src,link)=>[url,cap,src,link];
 const yt=(id,cap,url)=>[YT(id),cap,"YouTube",url];
 const articles20261218=[
@@ -17,13 +17,13 @@ const articles20261218=[
 // below. Never edit an old issue's renderer/articles to make a new issue:
 // /archive/<id> must keep serving that issue forever. Homepage = ISSUES[0].
 const ISSUES=[{id:"2026-12-18",issueNo:1,label:"2026 年第 51 週",range:"2026/12/14–2026/12/20",published:"2026/12/18",publishedWeekday:"星期五",window:"2026/12/18 出刊",title:"年末結算與 2027 手帳準備",href:"/archive/2026-12-18",dateLine:"2026 年第 51 週（12/14–12/20）｜出刊日：2026-12-18（五）｜開源架站・AI 自動書寫",description:"GSW 全球文具週報：中文在上、橫線下 English。Global stationery weekly with sources and original links."}];
-const latestIssue=()=>ISSUES[0];
+const latestIssue==>ISSUES[0];
 const issueById=id=>ISSUES.find(x=>x.id===id);
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // 結論先行 is an explicit editorial field (conclusion/conclusionEn). Missing = 待編輯, never auto-copy the body's first sentence.
-const paras=(s,zh=true)=>{const parts=s.match(zh?/[^。！？]+[。！？]?/g:/[^.!?]+[.!?]?/g)||[s];const out=[];for(let i=0;i<parts.length;i+=2)out.push(parts.slice(i,i+2).join(zh?"":" ").trim());return out.filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join("")};
+const paras=(s,zh=true)=>{const parts=s.match(zh?/[^。！？]+[。！？]?/g:/[^.!?]+[.!?]?/g)||[s];const out=[];for(let i=0;i<parts.length;i+=2)out.push(parts.slice(i,i+2).join(zh?"":" ").trim);return out.filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join("")};
 const readMins=a=>Math.max(1,Math.ceil((a.body.length/350)+(a.bodyEn.split(/\s+/).length/200)));
-// Related stories are editor-checked against each article's actual content (2026-12-18 Lai asked to verify).
+// Related stories are editor-checked against each article's actual content (2026-12-18 owner asked to verify).
 // Do NOT auto-pick by shared title characters: that linked unrelated stories (e.g. Europe -> Yokohama).
 // 1 headline planner -> 7 community planner setups, 4 Japan notebook fair
 // 2 Europe London shops -> 5 Inkvent European tradition, 4 stationery fair outing
@@ -33,15 +33,15 @@ const readMins=a=>Math.max(1,Math.ceil((a.body.length/350)+(a.bodyEn.split(/\s+/
 // 6 Midori MD paper -> 3 MUJI paper, 1 headline mentions Midori MD
 // 7 community planner -> 1 headline planner, 5 Inkvent
 const RELATED_20261218=[[6,3],[4,3],[5,6],[4,5],[3,6],[2,0],[0,4]];
-// Related must NEVER link to itself (2026-12-18 Lai: 相關新聞為什麼連自己). Filter self + duplicates defensively.
+// Related must NEVER link to itself (2026-12-18 owner: 相關新聞為什麼連自己). Filter self + duplicates defensively.
 const relatedIdx=i=>[...new Set(RELATED_20261218[i]||[])].filter(j=>j!==i&&articles20261218[j]);
-// Related must link OUTSIDE, not to our own site (2026-12-18 Lai: 相關新聞不要連自己的網站，要連外面的).
+// Related must link OUTSIDE, not to our own site (2026-12-18 owner: 相關新聞不要連自己的網站，要連外面的).
 // Each related item goes to that related topic's external original source (its first 出處 link
 // that is not already listed as this article's own source), opening in a new tab. No #story- anchors.
-const relatedLinks=i=>{const own=new Set(articles20261218[i].links.map(l=>l[1]));return relatedIdx(i).map(j=>{const link=articles20261218[j].links.find(l=>!own.has(l[1]))||articles20261218[j].links[0];return{j,title:articles20261218[j].title,titleEn:articles20261218[j].titleEn,src:link[0],url:link[1]};}).filter(r=>/^https?:\/\//.test(r.url)&&!r.url.includes("gsw.ipaper.dpdns.org")&&!r.url.includes("stationery-weekly.ipaper.workers.dev")); };
+const relatedLinks=i=>{const own=new Set(articles20261218[i].links.map(l=>l[1]));return relatedIdx(i).map(j=>{const link=articles20261218[j].links.find(l=>!own.has(l[1]))||articles20261218[j].links[0];return{j,title:articles20261218[j].title,titleEn:articles20261218[j].titleEn,src:link[0],url:link[1]};}).filter(r=>/^https?:\/\//.test(r.url)&&!r.url.includes("gsw..dpdns.org")&&!r.url.includes("stationery-weekly..workers.dev")); };
 
 
-// GSW fixed comic character MODELS (2026-12-18, Lai's character sheet as design reference).
+// GSW fixed comic character MODELS (2026-12-18, owner's character sheet as design reference).
 // Not pasted sheet art: Genesis and Xiao-Shu are parametric black-and-white SVG rigs.
 // Fixed identity: Genesis = tabby shop cat, bandana, striped tail, hugging an oversized fountain pen.
 // Xiao-Shu = round-glasses boy, striped shirt, hugging a thick notebook.
@@ -49,127 +49,127 @@ const relatedLinks=i=>{const own=new Set(articles20261218[i].links.map(l=>l[1]))
 function genesisModel(o={}){
  const {x=0,y=0,s=1,lean=0,head=0,headDy=0,eyes="open",look=[0,0],mouth="smile",pen=-38,penDy=0,tail=0,paw="hug"}=o;
  const eye=(cx)=>{
-  if(eyes==="happy")return `<path d="M${cx-7} 44q7-8 14 0" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round"/>`;
-  if(eyes==="calm")return `<path d="M${cx-7} 42q7 6 14 0" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round"/>`;
-  const dy=eyes==="down"?3:look[1], dx=look[0];
-  const lid=eyes==="down"?`<path d="M${cx-8} 39q8-4 16 0" fill="#fff" stroke="#000" stroke-width="2"/>`:"";
-  return `<ellipse cx="${cx}" cy="43" rx="6.5" ry="8" fill="#000"/><circle cx="${cx+dx+2}" cy="${40+dy}" r="2.2" fill="#fff"/><circle cx="${cx+dx-2}" cy="${47+dy}" r="1.1" fill="#fff"/>${lid}`;
+ if(eyes==="happy")return `<path d="M${cx-7} 44q7-8 14 0" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round"/>`;
+ if(eyes==="calm")return `<path d="M${cx-7} 42q7 6 14 0" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round"/>`;
+ const dy=eyes==="down"?3:look[1], dx=look[0];
+ const lid=eyes==="down"?`<path d="M${cx-8} 39q8-4 16 0" fill="#fff" stroke="#000" stroke-width="2"/>`:"";
+ return `<ellipse cx="${cx}" cy="43" rx="6.5" ry="8" fill="#000"/><circle cx="${cx+dx+2}" cy="${40+dy}" r="2.2" fill="#fff"/><circle cx="${cx+dx-2}" cy="${47+dy}" r="1.1" fill="#fff"/>${lid}`;
  };
  const mouthSvg={
-  smile:`<path d="M54 58q3 4 6 0q3 4 6 0" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"/>`,
-  flat:`<path d="M55 59h10" stroke="#000" stroke-width="2.2" stroke-linecap="round"/>`,
-  open:`<path d="M53 57q7 9 14 0q-2 8-7 8t-7-8z" fill="#000"/><path d="M56 63q4 3 8 0" fill="none" stroke="#fff" stroke-width="1.6"/>`,
-  o:`<ellipse cx="60" cy="60" rx="4" ry="5" fill="none" stroke="#000" stroke-width="2.2"/>`,
-  smirk:`<path d="M54 58q8 5 13-1" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"/>`
+ smile:`<path d="M54 58q3 4 6 0q3 4 6 0" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"/>`,
+ flat:`<path d="M55 59h10" stroke="#000" stroke-width="2.2" stroke-linecap="round"/>`,
+ open:`<path d="M53 57q7 9 14 0q-2 8-7 8t-7-8z" fill="#000"/><path d="M56 63q4 3 8 0" fill="none" stroke="#fff" stroke-width="1.6"/>`,
+ o:`<ellipse cx="60" cy="60" rx="4" ry="5" fill="none" stroke="#000" stroke-width="2.2"/>`,
+ smirk:`<path d="M54 58q8 5 13-1" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"/>`
  }[mouth]||"";
  const brow=eyes==="think"?`<path d="M42 30q7-4 13-1M66 27q7-3 12 1" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"/>`:"";
  // Oversized fountain pen, drawn along +x then rotated; nib at right end.
  const penSvg=`<g transform="translate(58 ${104+penDy}) rotate(${pen})">
-   <path d="M-52 7 L28 5 L58 0 L28 -6 L-52 -7 Q-60 0 -52 7z" fill="#fff" stroke="#000" stroke-width="2.6" stroke-linejoin="round"/>
-   <path d="M-52 7 L-38 6 L-38 -6 L-52 -7z" fill="#000"/>
-   <path d="M14 5 L22 5 L22 -5 L14 -6z M22 5 L28 5 L28 -5 L22 -5z" fill="#000"/><path d="M28 7 L62 0 L28 -8 Q36 0 28 7z" fill="#fff" stroke="#000" stroke-width="2.4" stroke-linejoin="round"/>
-   <path d="M38 0h18M52-3.5l5 3.5-5 3.5" fill="none" stroke="#000" stroke-width="1.9"/><circle cx="40" cy="0" r="1.8" fill="#000"/>
-   <path d="M-30 4h40" stroke="#000" stroke-width="1.4"/></g>`;
+ <path d="M-52 7 L28 5 L58 0 L28 -6 L-52 -7 Q-60 0 -52 7z" fill="#fff" stroke="#000" stroke-width="2.6" stroke-linejoin="round"/>
+ <path d="M-52 7 L-38 6 L-38 -6 L-52 -7z" fill="#000"/>
+ <path d="M14 5 L22 5 L22 -5 L14 -6z M22 5 L28 5 L28 -5 L22 -5z" fill="#000"/><path d="M28 7 L62 0 L28 -8 Q36 0 28 7z" fill="#fff" stroke="#000" stroke-width="2.4" stroke-linejoin="round"/>
+ <path d="M38 0h18M52-3.5l5 3.5-5 3.5" fill="none" stroke="#000" stroke-width="1.9"/><circle cx="40" cy="0" r="1.8" fill="#000"/>
+ <path d="M-30 4h40" stroke="#000" stroke-width="1.4"/></g>`;
  const paws=paw==="chin"
-  ?`<path d="M82 84q14-8 10-24" fill="none" stroke="#000" stroke-width="7" stroke-linecap="round"/><path d="M82 84q14-8 10-24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><ellipse cx="91" cy="58" rx="8" ry="7" fill="#fff" stroke="#000" stroke-width="2.4"/><path d="M88 54v7M94 54v7" stroke="#000" stroke-width="1.5"/>
-    <ellipse cx="38" cy="104" rx="10" ry="8" transform="rotate(-30 38 104)" fill="#fff" stroke="#000" stroke-width="2.4"/>`
-  :paw==="present"
-  ?`<ellipse cx="34" cy="106" rx="10" ry="8" transform="rotate(-30 34 106)" fill="#fff" stroke="#000" stroke-width="2.4"/>
-    <path d="M84 88q18-4 24-18" fill="none" stroke="#000" stroke-width="7" stroke-linecap="round"/><path d="M84 88q18-4 24-18" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><ellipse cx="110" cy="68" rx="8" ry="7" fill="#fff" stroke="#000" stroke-width="2.4"/><path d="M106 64v7M112 63v7" stroke="#000" stroke-width="1.5"/>`
-  :`<ellipse cx="34" cy="106" rx="10" ry="8" transform="rotate(-30 34 106)" fill="#fff" stroke="#000" stroke-width="2.4"/><path d="M30 100v9M37 99v9" stroke="#000" stroke-width="1.5"/>
-    <ellipse cx="76" cy="88" rx="10" ry="8" transform="rotate(-30 76 88)" fill="#fff" stroke="#000" stroke-width="2.4"/><path d="M72 82v9M79 81v9" stroke="#000" stroke-width="1.5"/>`;
+ ?`<path d="M82 84q14-8 10-24" fill="none" stroke="#000" stroke-width="7" stroke-linecap="round"/><path d="M82 84q14-8 10-24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><ellipse cx="91" cy="58" rx="8" ry="7" fill="#fff" stroke="#000" stroke-width="2.4"/><path d="M88 54v7M94 54v7" stroke="#000" stroke-width="1.5"/>
+ <ellipse cx="38" cy="104" rx="10" ry="8" transform="rotate(-30 38 104)" fill="#fff" stroke="#000" stroke-width="2.4"/>`
+ :paw==="present"
+ ?`<ellipse cx="34" cy="106" rx="10" ry="8" transform="rotate(-30 34 106)" fill="#fff" stroke="#000" stroke-width="2.4"/>
+ <path d="M84 88q18-4 24-18" fill="none" stroke="#000" stroke-width="7" stroke-linecap="round"/><path d="M84 88q18-4 24-18" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><ellipse cx="110" cy="68" rx="8" ry="7" fill="#fff" stroke="#000" stroke-width="2.4"/><path d="M106 64v7M112 63v7" stroke="#000" stroke-width="1.5"/>`
+ :`<ellipse cx="34" cy="106" rx="10" ry="8" transform="rotate(-30 34 106)" fill="#fff" stroke="#000" stroke-width="2.4"/><path d="M30 100v9M37 99v9" stroke="#000" stroke-width="1.5"/>
+ <ellipse cx="76" cy="88" rx="10" ry="8" transform="rotate(-30 76 88)" fill="#fff" stroke="#000" stroke-width="2.4"/><path d="M72 82v9M79 81v9" stroke="#000" stroke-width="1.5"/>`;
  return `<g transform="translate(${x} ${y}) scale(${s}) rotate(${lean} 60 140)" stroke-linejoin="round" stroke-linecap="round">
-  <path d="M84 118q30 4 34-${18+tail}q2-14-8-20" fill="none" stroke="#000" stroke-width="11"/>
-  <path d="M84 118q30 4 34-${18+tail}q2-14-8-20" fill="none" stroke="#fff" stroke-width="6"/>
-  <path d="M104 ${108-tail}l8 4M112 ${94-tail}l8 2M112 ${80-tail}l7-3" stroke="#000" stroke-width="2.4"/>
-  <ellipse cx="42" cy="143" rx="15" ry="6" fill="#fff" stroke="#000" stroke-width="2.4"/><ellipse cx="78" cy="143" rx="15" ry="6" fill="#fff" stroke="#000" stroke-width="2.4"/>
-  <path d="M38 142v-4M48 142v-4M72 142v-4M82 142v-4" stroke="#000" stroke-width="1.6"/>
-  <path d="M34 138q-6-42 10-62q16-12 32 0q16 20 10 62q-26 8-52 0z" fill="#fff" stroke="#000" stroke-width="2.8"/>
-  <ellipse cx="60" cy="112" rx="17" ry="24" fill="#fff" stroke="#000" stroke-width="1.8"/>
-  <path d="M36 92l12 4M35 106l12 3M84 92l-12 4M85 106l-12 3" stroke="#000" stroke-width="2.2"/>
-  ${penSvg}${paws}
-  <path d="M38 72q22 12 44 0l-8 16q-14 7-28 0z" fill="#fff" stroke="#000" stroke-width="2.6"/>
-  <path d="M46 82l14 8 14-8M60 90v10" fill="none" stroke="#000" stroke-width="2"/><circle cx="38" cy="76" r="4" fill="#fff" stroke="#000" stroke-width="2.2"/>
-  <g transform="translate(0 ${headDy}) rotate(${head} 60 66)">
-   <path d="M34 30L28 6l24 14zM86 30l6-24-24 14z" fill="#fff" stroke="#000" stroke-width="2.8"/>
-   <path d="M36 25l-3-12 13 8zM84 25l3-12-13 8z" fill="#000"/>
-   <circle cx="60" cy="44" r="31" fill="#fff" stroke="#000" stroke-width="2.9"/>
-   <path d="M46 20q2 8 0 13M60 16v14M74 20q-2 8 0 13" fill="none" stroke="#000" stroke-width="2.6"/>
-   <path d="M31 46l11 3M32 56l10-1M89 46l-11 3M88 56l-10-1" stroke="#000" stroke-width="2.2"/>
-   ${brow}${eye(48)}${eye(72)}
-   <path d="M56 53h8l-4 5z" fill="#000"/>${mouthSvg}
-   <path d="M28 52H8M30 60l-18 6M92 52h20M90 60l18 6" stroke="#000" stroke-width="1.9"/>
-  </g></g>`;
+ <path d="M84 118q30 4 34-${18+tail}q2-14-8-20" fill="none" stroke="#000" stroke-width="11"/>
+ <path d="M84 118q30 4 34-${18+tail}q2-14-8-20" fill="none" stroke="#fff" stroke-width="6"/>
+ <path d="M104 ${108-tail}l8 4M112 ${94-tail}l8 2M112 ${80-tail}l7-3" stroke="#000" stroke-width="2.4"/>
+ <ellipse cx="42" cy="143" rx="15" ry="6" fill="#fff" stroke="#000" stroke-width="2.4"/><ellipse cx="78" cy="143" rx="15" ry="6" fill="#fff" stroke="#000" stroke-width="2.4"/>
+ <path d="M38 142v-4M48 142v-4M72 142v-4M82 142v-4" stroke="#000" stroke-width="1.6"/>
+ <path d="M34 138q-6-42 10-62q16-12 32 0q16 20 10 62q-26 8-52 0z" fill="#fff" stroke="#000" stroke-width="2.8"/>
+ <ellipse cx="60" cy="112" rx="17" ry="24" fill="#fff" stroke="#000" stroke-width="1.8"/>
+ <path d="M36 92l12 4M35 106l12 3M84 92l-12 4M85 106l-12 3" stroke="#000" stroke-width="2.2"/>
+ ${penSvg}${paws}
+ <path d="M38 72q22 12 44 0l-8 16q-14 7-28 0z" fill="#fff" stroke="#000" stroke-width="2.6"/>
+ <path d="M46 82l14 8 14-8M60 90v10" fill="none" stroke="#000" stroke-width="2"/><circle cx="38" cy="76" r="4" fill="#fff" stroke="#000" stroke-width="2.2"/>
+ <g transform="translate(0 ${headDy}) rotate(${head} 60 66)">
+ <path d="M34 30L28 6l24 14zM86 30l6-24-24 14z" fill="#fff" stroke="#000" stroke-width="2.8"/>
+ <path d="M36 25l-3-12 13 8zM84 25l3-12-13 8z" fill="#000"/>
+ <circle cx="60" cy="44" r="31" fill="#fff" stroke="#000" stroke-width="2.9"/>
+ <path d="M46 20q2 8 0 13M60 16v14M74 20q-2 8 0 13" fill="none" stroke="#000" stroke-width="2.6"/>
+ <path d="M31 46l11 3M32 56l10-1M89 46l-11 3M88 56l-10-1" stroke="#000" stroke-width="2.2"/>
+ ${brow}${eye(48)}${eye(72)}
+ <path d="M56 53h8l-4 5z" fill="#000"/>${mouthSvg}
+ <path d="M28 52H8M30 60l-18 6M92 52h20M90 60l18 6" stroke="#000" stroke-width="1.9"/>
+ </g></g>`;
 }
 function xiaoshuModel(o={}){
  const {x=0,y=0,s=1,lean=0,head=0,headDy=0,eyes="open",look=[0,0],mouth="smile",arm="hug"}=o;
  const eye=(cx)=>{
-  if(eyes==="happy")return `<path d="M${cx-6} 46q6-7 12 0" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"/>`;
-  if(eyes==="deadpan")return `<path d="M${cx-6} 44h12" stroke="#000" stroke-width="2.6" stroke-linecap="round"/><circle cx="${cx+look[0]}" cy="49" r="2.4" fill="#000"/>`;
-  const dy=eyes==="down"?3:look[1];
-  return `<circle cx="${cx+look[0]}" cy="${46+dy}" r="3.2" fill="#000"/><circle cx="${cx+look[0]+1}" cy="${44+dy}" r="1" fill="#fff"/>`;
+ if(eyes==="happy")return `<path d="M${cx-6} 46q6-7 12 0" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"/>`;
+ if(eyes==="deadpan")return `<path d="M${cx-6} 44h12" stroke="#000" stroke-width="2.6" stroke-linecap="round"/><circle cx="${cx+look[0]}" cy="49" r="2.4" fill="#000"/>`;
+ const dy=eyes==="down"?3:look[1];
+ return `<circle cx="${cx+look[0]}" cy="${46+dy}" r="3.2" fill="#000"/><circle cx="${cx+look[0]+1}" cy="${44+dy}" r="1" fill="#fff"/>`;
  };
  const mouthSvg={
-  smile:`<path d="M40 62q6 6 12 0" fill="none" stroke="#000" stroke-width="2.3" stroke-linecap="round"/>`,
-  open:`<path d="M40 60q6 10 12 0q-1 9-6 9t-6-9z" fill="#000"/>`,
-  flat:`<path d="M41 63h10" stroke="#000" stroke-width="2.3" stroke-linecap="round"/>`,
-  small:`<path d="M43 63q3 3 6 0" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"/>`
+ smile:`<path d="M40 62q6 6 12 0" fill="none" stroke="#000" stroke-width="2.3" stroke-linecap="round"/>`,
+ open:`<path d="M40 60q6 10 12 0q-1 9-6 9t-6-9z" fill="#000"/>`,
+ flat:`<path d="M41 63h10" stroke="#000" stroke-width="2.3" stroke-linecap="round"/>`,
+ small:`<path d="M43 63q3 3 6 0" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"/>`
  }[mouth]||"";
  const arms=arm==="point"
-  ?`<path d="M24 86q-20 2-30-10" fill="none" stroke="#000" stroke-width="8" stroke-linecap="round"/><path d="M24 86q-20 2-30-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="-8" cy="74" r="6" fill="#fff" stroke="#000" stroke-width="2.3"/><path d="M-13 70l-9-4" stroke="#000" stroke-width="2.6" stroke-linecap="round"/>
-    <path d="M68 86q10 14 2 28" fill="none" stroke="#000" stroke-width="8" stroke-linecap="round"/><path d="M68 86q10 14 2 28" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`
-  :`<path d="M24 84q-8 22 8 34M68 84q8 22-8 34" fill="none" stroke="#000" stroke-width="8" stroke-linecap="round"/><path d="M24 84q-8 22 8 34M68 84q8 22-8 34" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
+ ?`<path d="M24 86q-20 2-30-10" fill="none" stroke="#000" stroke-width="8" stroke-linecap="round"/><path d="M24 86q-20 2-30-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="-8" cy="74" r="6" fill="#fff" stroke="#000" stroke-width="2.3"/><path d="M-13 70l-9-4" stroke="#000" stroke-width="2.6" stroke-linecap="round"/>
+ <path d="M68 86q10 14 2 28" fill="none" stroke="#000" stroke-width="8" stroke-linecap="round"/><path d="M68 86q10 14 2 28" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`
+ :`<path d="M24 84q-8 22 8 34M68 84q8 22-8 34" fill="none" stroke="#000" stroke-width="8" stroke-linecap="round"/><path d="M24 84q-8 22 8 34M68 84q8 22-8 34" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
  return `<g transform="translate(${x} ${y}) scale(${s}) rotate(${lean} 46 146)" stroke-linejoin="round" stroke-linecap="round">
-  <path d="M32 118v20M60 118v20" stroke="#000" stroke-width="10"/><path d="M32 118v20M60 118v20" stroke="#fff" stroke-width="5"/>
-  <path d="M20 142q12-6 22 0v5H18zM52 142q12-6 22 0v5H50z" fill="#fff" stroke="#000" stroke-width="2.4"/>
-  <path d="M22 76q24-10 48 0l6 44H16z" fill="#fff" stroke="#000" stroke-width="2.7"/>
-  <path d="M20 88h52M18 100h56M17 112h58" stroke="#000" stroke-width="2"/><path d="M17 92l7 2M16 104l7 2M75 92l-7 2M76 104l-7 2" stroke="#000" stroke-width="2"/>
-  <g transform="rotate(-3 46 102)">
-   <rect x="24" y="76" width="44" height="54" rx="4" fill="#fff" stroke="#000" stroke-width="2.8"/>
-   <path d="M32 76v54M68 76v54" stroke="#000" stroke-width="2"/>
-   <path d="M38 88h24M38 97h24M38 106h17" stroke="#000" stroke-width="1.7"/>
-   <path d="M24 126h44" stroke="#000" stroke-width="3.4"/>
-  </g>${arms}
-  <ellipse cx="30" cy="118" rx="7" ry="6" fill="#fff" stroke="#000" stroke-width="2.2"/><ellipse cx="62" cy="118" rx="7" ry="6" fill="#fff" stroke="#000" stroke-width="2.2"/>
-  <g transform="translate(0 ${headDy}) rotate(${head} 46 70)">
-   <ellipse cx="20" cy="48" rx="6" ry="8" fill="#fff" stroke="#000" stroke-width="2.3"/><ellipse cx="72" cy="48" rx="6" ry="8" fill="#fff" stroke="#000" stroke-width="2.3"/>
-   <path d="M22 34q0 38 24 40q24-2 24-40q0-24-24-24t-24 24z" fill="#fff" stroke="#000" stroke-width="2.8"/>
-   <path d="M20 40q-5-27 19-32l-3 9q9-11 21-8l-4 8q15-1 19 23l-9-9-6 6-7-8-8 7-8-7-7 8z" fill="#fff" stroke="#000" stroke-width="2.7"/>
-   <path d="M30 20q8-6 16-5M48 14q10 0 16 7" fill="none" stroke="#000" stroke-width="2"/>
-   <circle cx="35" cy="47" r="11" fill="none" stroke="#000" stroke-width="2.5"/><circle cx="58" cy="47" r="11" fill="none" stroke="#000" stroke-width="2.5"/>
-   <path d="M46 45h1M24 44l-4-2M69 44l4-2" stroke="#000" stroke-width="2.4"/>
-   ${eye(35)}${eye(58)}
-   <path d="M46 52q3 4 0 7" fill="none" stroke="#000" stroke-width="2"/>${mouthSvg}
-   <path d="M26 60l6 2M60 62l6-2" stroke="#000" stroke-width="1.6"/>
-  </g></g>`;
+ <path d="M32 118v20M60 118v20" stroke="#000" stroke-width="10"/><path d="M32 118v20M60 118v20" stroke="#fff" stroke-width="5"/>
+ <path d="M20 142q12-6 22 0v5H18zM52 142q12-6 22 0v5H50z" fill="#fff" stroke="#000" stroke-width="2.4"/>
+ <path d="M22 76q24-10 48 0l6 44H16z" fill="#fff" stroke="#000" stroke-width="2.7"/>
+ <path d="M20 88h52M18 100h56M17 112h58" stroke="#000" stroke-width="2"/><path d="M17 92l7 2M16 104l7 2M75 92l-7 2M76 104l-7 2" stroke="#000" stroke-width="2"/>
+ <g transform="rotate(-3 46 102)">
+ <rect x="24" y="76" width="44" height="54" rx="4" fill="#fff" stroke="#000" stroke-width="2.8"/>
+ <path d="M32 76v54M68 76v54" stroke="#000" stroke-width="2"/>
+ <path d="M38 88h24M38 97h24M38 106h17" stroke="#000" stroke-width="1.7"/>
+ <path d="M24 126h44" stroke="#000" stroke-width="3.4"/>
+ </g>${arms}
+ <ellipse cx="30" cy="118" rx="7" ry="6" fill="#fff" stroke="#000" stroke-width="2.2"/><ellipse cx="62" cy="118" rx="7" ry="6" fill="#fff" stroke="#000" stroke-width="2.2"/>
+ <g transform="translate(0 ${headDy}) rotate(${head} 46 70)">
+ <ellipse cx="20" cy="48" rx="6" ry="8" fill="#fff" stroke="#000" stroke-width="2.3"/><ellipse cx="72" cy="48" rx="6" ry="8" fill="#fff" stroke="#000" stroke-width="2.3"/>
+ <path d="M22 34q0 38 24 40q24-2 24-40q0-24-24-24t-24 24z" fill="#fff" stroke="#000" stroke-width="2.8"/>
+ <path d="M20 40q-5-27 19-32l-3 9q9-11 21-8l-4 8q15-1 19 23l-9-9-6 6-7-8-8 7-8-7-7 8z" fill="#fff" stroke="#000" stroke-width="2.7"/>
+ <path d="M30 20q8-6 16-5M48 14q10 0 16 7" fill="none" stroke="#000" stroke-width="2"/>
+ <circle cx="35" cy="47" r="11" fill="none" stroke="#000" stroke-width="2.5"/><circle cx="58" cy="47" r="11" fill="none" stroke="#000" stroke-width="2.5"/>
+ <path d="M46 45h1M24 44l-4-2M69 44l4-2" stroke="#000" stroke-width="2.4"/>
+ ${eye(35)}${eye(58)}
+ <path d="M46 52q3 4 0 7" fill="none" stroke="#000" stroke-width="2"/>${mouthSvg}
+ <path d="M26 60l6 2M60 62l6-2" stroke="#000" stroke-width="1.6"/>
+ </g></g>`;
 }
 function kongSVG(kind){
  const ink="#000", paper="#fff";
  let scene="", label="傑尼斯虎斑貓抱著大鋼筆，與小書，黑白線條漫畫";
  if(kind==="shoe"){ // 1 low head, looking down at broken shoe
-  scene=genesisModel({x:18,y:2,s:.98,lean:3,head:12,headDy:7,eyes:"down",mouth:"flat",pen:-14,penDy:10,tail:-8})
-   +`<g stroke="${ink}" stroke-width="2.6" fill="${paper}" stroke-linejoin="round"><path d="M140 132q2-14 14-18l10-9q6 8 16 12q16 5 28 10q6 3 4 9l-72 2z"/><path d="M138 144q36 4 74 0" fill="none" stroke-width="5" stroke-linecap="round"/><path d="M158 122l8 6M168 116l8 6M178 118l7 5" fill="none" stroke-width="1.8"/><path d="M146 136q30-6 58-2" fill="none" stroke-width="1.8"/></g>`;
+ scene=genesisModel({x:18,y:2,s:.98,lean:3,head:12,headDy:7,eyes:"down",mouth:"flat",pen:-14,penDy:10,tail:-8})
+ +`<g stroke="${ink}" stroke-width="2.6" fill="${paper}" stroke-linejoin="round"><path d="M140 132q2-14 14-18l10-9q6 8 16 12q16 5 28 10q6 3 4 9l-72 2z"/><path d="M138 144q36 4 74 0" fill="none" stroke-width="5" stroke-linecap="round"/><path d="M158 122l8 6M168 116l8 6M178 118l7 5" fill="none" stroke-width="1.8"/><path d="M146 136q30-6 58-2" fill="none" stroke-width="1.8"/></g>`;
  } else if(kind==="book"){ // 2 Xiao-Shu speaks, Genesis listens, head turned down
-  scene=genesisModel({x:-6,y:16,s:.9,head:6,headDy:3,eyes:"down",mouth:"flat",pen:-24,penDy:6})
-   +xiaoshuModel({x:118,y:2,s:.98,head:-5,eyes:"open",look:[-2,0],mouth:"open"});
+ scene=genesisModel({x:-6,y:16,s:.9,head:6,headDy:3,eyes:"down",mouth:"flat",pen:-24,penDy:6})
+ +xiaoshuModel({x:118,y:2,s:.98,head:-5,eyes:"open",look:[-2,0],mouth:"open"});
  } else if(kind==="think"){ // 3 thinking, paw on chin, eyes up
-  scene=genesisModel({x:22,y:2,s:.98,head:-6,eyes:"think",look:[3,-3],mouth:"o",pen:-18,penDy:12,paw:"chin",tail:6})
-   +`<g fill="${paper}" stroke="${ink}" stroke-width="2.4"><circle cx="166" cy="66" r="6"/><circle cx="188" cy="42" r="16"/></g><text x="188" y="50" text-anchor="middle" font-size="21" font-family="serif" fill="${ink}">?</text>`;
+ scene=genesisModel({x:22,y:2,s:.98,head:-6,eyes:"think",look:[3,-3],mouth:"o",pen:-18,penDy:12,paw:"chin",tail:6})
+ +`<g fill="${paper}" stroke="${ink}" stroke-width="2.4"><circle cx="166" cy="66" r="6"/><circle cx="188" cy="42" r="16"/></g><text x="188" y="50" text-anchor="middle" font-size="21" font-family="serif" fill="${ink}">?</text>`;
  } else if(kind==="sign"){ // 4 happy, pen raised like a sign
-  scene=genesisModel({x:34,y:4,s:.98,lean:-3,head:-4,eyes:"happy",mouth:"open",pen:-52,penDy:-8,tail:16})
-   +`<g fill="${paper}" stroke="${ink}" stroke-width="2.3"><path d="M192 10l4 12 12 4-12 4-4 12-4-12-12-4 12-4z"/><path d="M170 58l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z"/></g>`;
+ scene=genesisModel({x:34,y:4,s:.98,lean:-3,head:-4,eyes:"happy",mouth:"open",pen:-52,penDy:-8,tail:16})
+ +`<g fill="${paper}" stroke="${ink}" stroke-width="2.3"><path d="M192 10l4 12 12 4-12 4-4 12-4-12-12-4 12-4z"/><path d="M170 58l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z"/></g>`;
  } else if(kind==="deadpan"){ // 5 Xiao-Shu points, deadpan; Genesis surprised
-  scene=genesisModel({x:-4,y:14,s:.9,head:-7,eyes:"open",look:[3,0],mouth:"o",pen:-20,penDy:8})
-   +xiaoshuModel({x:126,y:2,s:.98,head:3,eyes:"deadpan",look:[-2,0],mouth:"flat",arm:"point"});
+ scene=genesisModel({x:-4,y:14,s:.9,head:-7,eyes:"open",look:[3,0],mouth:"o",pen:-20,penDy:8})
+ +xiaoshuModel({x:126,y:2,s:.98,head:3,eyes:"deadpan",look:[-2,0],mouth:"flat",arm:"point"});
  } else if(kind==="calm"){ // 6 calm, eyes closed, pen low, clock
-  scene=genesisModel({x:20,y:2,s:.98,head:2,headDy:2,eyes:"calm",mouth:"smile",pen:-16,penDy:12,tail:-4})
-   +`<g fill="${paper}" stroke="${ink}" stroke-width="2.6"><circle cx="188" cy="44" r="24"/><path d="M188 28v16l11 8" fill="none" stroke-linecap="round"/></g>`;
+ scene=genesisModel({x:20,y:2,s:.98,head:2,headDy:2,eyes:"calm",mouth:"smile",pen:-16,penDy:12,tail:-4})
+ +`<g fill="${paper}" stroke="${ink}" stroke-width="2.6"><circle cx="188" cy="44" r="24"/><path d="M188 28v16l11 8" fill="none" stroke-linecap="round"/></g>`;
  } else if(kind==="pen"){ // 7 presenting / choosing the pen, happy open eyes
-  scene=genesisModel({x:26,y:2,s:.98,lean:-2,head:-3,eyes:"open",look:[2,-1],mouth:"open",pen:-46,penDy:-4,paw:"present",tail:12})
-   +`<path d="M186 22l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="${paper}" stroke="${ink}" stroke-width="2.2"/>`;
+ scene=genesisModel({x:26,y:2,s:.98,lean:-2,head:-3,eyes:"open",look:[2,-1],mouth:"open",pen:-46,penDy:-4,paw:"present",tail:12})
+ +`<path d="M186 22l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="${paper}" stroke="${ink}" stroke-width="2.2"/>`;
  } else { // 8 set: both happy together, Xiao-Shu shy then Genesis smug-happy
-  scene=genesisModel({x:-2,y:12,s:.92,lean:-2,head:-4,eyes:"happy",mouth:"open",pen:-42,penDy:0,tail:12})
-   +xiaoshuModel({x:122,y:4,s:.96,head:6,headDy:3,eyes:"happy",mouth:"small",lean:2});
+ scene=genesisModel({x:-2,y:12,s:.92,lean:-2,head:-4,eyes:"happy",mouth:"open",pen:-42,penDy:0,tail:12})
+ +xiaoshuModel({x:122,y:4,s:.96,head:6,headDy:3,eyes:"happy",mouth:"small",lean:2});
  }
  return `<svg viewBox="0 0 220 152" role="img" aria-label="${label}">${scene}</svg>`;
 }
@@ -179,17 +179,17 @@ function issue20261218Page(opts={}){
  const issue=opts.issue||issueById("2026-12-18");
  const sent=!!opts.sent;
  const canonicalPath=opts.canonicalPath||issue.href;
- const canonicalUrl="https://gsw.ipaper.dpdns.org"+canonicalPath;
+ const canonicalUrl=""+canonicalPath;
  const CAT_LABELS=["OPENING SHOW｜本週大秀 · 首爾 × 東京","STOP 02 · LONDON &amp; PARIS｜歐洲站","STOP 03 · MANILA｜東南亞站","STOP 01 · YOKOHAMA｜日本・文具展","ATELIER · INK｜鋼筆墨水","ATELIER · PAPER｜紙張口碑","FRONT ROW｜社群前排"];
  const SIGNALS=["訊號來源：YouTube 2 支影片 · 韓國結算與日本支度","訊號來源：Instagram Reels · Stationery Garden 全球目錄","訊號來源：Threads 熱議 · Stationery Garden","訊號來源：Stationery Times 12 月整理 · PR-CAST 公告","訊號來源：YouTube 每日開箱 2 支影片 · Inkvent／Colorverse","訊號來源：Reddit 累積討論 · TrustMeBro 整理（長期背景）","訊號來源：Threads · YouTube · Reddit 社群近況"];
  const QUOTES=[
-  ["「你 2026 年買到最棒的文具是什麼？」","What was the best stationery you bought in 2026?","韓國文具結算影片說明，YouTube","https://www.youtube.com/watch?v=c9VW82W1hAg"],
-  ["「要繞著筆、墨水和紙，規劃一趟旅行嗎？」","Planning a trip around pens, ink, and paper?","Stationery Garden 全球文具店目錄","https://stationery.garden/guides/stores/"],
-  ["「紙像有保養程序一樣。」（中譯）","","@anniemaytedlife，Threads 菲律賓 MUJI 筆記本討論","https://www.threads.com/@anniemaytedlife/post/DgUXInOmEKA"],
-  ["「許多新品先在文具女子博販售。」","many of them are sold first at the Bungu Joshi Haku fair","Stationery Times 12 月文具新品整理","https://stationerytimes.com/guides/new-stationery-2026-12/"],
-  ["「跟我一起開這盒可愛的 Diamine 鋼筆墨水降臨曆。」","Join me as I open up this lovely Diamine Fountain Pen Ink Advent calendar","Diamine Inkvent Day 16 影片說明，YouTube","https://www.youtube.com/watch?v=r6uuwHtFdeI"],
-  ["「我真的很愛 Midori MD 筆記本，它們能攤平，太棒了。」","I really love the Midori MD notebooks… they lay flat, which is awesome.","Reddit r/fountainpens 用戶留言，TrustMeBro 整理","https://www.trustmebro.reviews/p/midori-md-0c666aaa"],
-  ["「拿杯熱飲，陪我設定 2027 Hobonichi Cousin。」","Grab a warm drink and join me for my 2027 Hobonichi Cousin setup.","Hobonichi Cousin Setup for 2027 影片說明，YouTube","https://www.youtube.com/watch?v=KGricfJD4m4"]];
+ ["「你 2026 年買到最棒的文具是什麼？」","What was the best stationery you bought in 2026?","韓國文具結算影片說明，YouTube","https://www.youtube.com/watch?v=c9VW82W1hAg"],
+ ["「要繞著筆、墨水和紙，規劃一趟旅行嗎？」","Planning a trip around pens, ink, and paper?","Stationery Garden 全球文具店目錄","https://stationery.garden/guides/stores/"],
+ ["「紙像有保養程序一樣。」（中譯）","","@anniemaytedlife，Threads 菲律賓 MUJI 筆記本討論","https://www.threads.com/@anniemaytedlife/post/DgUXInOmEKA"],
+ ["「許多新品先在文具女子博販售。」","many of them are sold first at the Bungu Joshi Haku fair","Stationery Times 12 月文具新品整理","https://stationerytimes.com/guides/new-stationery-2026-12/"],
+ ["「跟我一起開這盒可愛的 Diamine 鋼筆墨水降臨曆。」","Join me as I open up this lovely Diamine Fountain Pen Ink Advent calendar","Diamine Inkvent Day 16 影片說明，YouTube","https://www.youtube.com/watch?v=r6uuwHtFdeI"],
+ ["「我真的很愛 Midori MD 筆記本，它們能攤平，太棒了。」","I really love the Midori MD notebooks… they lay flat, which is awesome.","Reddit r/fountainpens 用戶留言，TrustMeBro 整理","https://www.trustmebro.reviews/p/midori-md-0c666aaa"],
+ ["「拿杯熱飲，陪我設定 2027 Hobonichi Cousin。」","Grab a warm drink and join me for my 2027 Hobonichi Cousin setup.","Hobonichi Cousin Setup for 2027 影片說明，YouTube","https://www.youtube.com/watch?v=KGricfJD4m4"]];
  const cardList=articles20261218.map((a,i)=>{const realImgs=a.imgs.filter(im=>!im[0].startsWith("data:image/svg+xml"));const hero=realImgs.length?fig(realImgs[0],"hero"):"";const rest=realImgs.slice(1);const gallery=rest.length?`<div class="gallery${rest.length===1?' single':''}">${rest.map(im=>fig(im)).join("")}</div>`:"";return `<article class="card ${i===0?'lead':''}" id="story-${i+1}"><div class="cat" lang="zh-Hant">${CAT_LABELS[i]||esc(a.cat)}</div><h2 lang="zh-Hant">${esc(a.title)}</h2><div class="signal-bar" lang="zh-Hant">${esc(SIGNALS[i]||"")}</div><p class="lede" lang="zh-Hant"><strong>結論先行：</strong>${esc(a.conclusion||"（結論待編輯）")}</p>${hero}<div class="bilingual"><div class="lang-block" lang="zh-Hant"><div class="lang-label">中文</div>${paras(a.body)}<blockquote class="quote-line">${esc(QUOTES[i][0])}${QUOTES[i][1]?`<br><span lang="en">“${esc(QUOTES[i][1])}”</span>`:""}<cite>— <a href="${esc(QUOTES[i][3])}" target="_blank" rel="noopener">${esc(QUOTES[i][2])} ↗</a></cite></blockquote></div><hr class="lang-divider" aria-label="English below"><div class="lang-block" lang="en"><div class="lang-label">English</div><h3 class="en-title">${esc(a.titleEn)}</h3><div class="en-cat">${esc(a.catEn)}</div><p class="lede-en"><strong>Bottom line:</strong> ${esc(a.conclusionEn||"(bottom line to be edited)")}</p>${paras(a.bodyEn,false)}</div></div>${gallery}<div class="srcbox"><span lang="zh-Hant">出處：</span><div class="links">${a.links.map(l=>`<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])} ↗</a>`).join("")}</div><nav class="related" aria-label="相關新聞 Related stories"><strong>相關新聞 Related:</strong>${relatedLinks(i).map(r=>`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}｜${esc(r.titleEn)} ↗<span class="related-src">出處：${esc(r.src)}</span></a>`).join("")}</nav></div></article>`;});
  const runwayCircuit=`<div class="runway-section" id="sec-circuit"><span class="runway-tag">ACT I · THE CIRCUIT</span><strong>全球巡迴</strong><span class="runway-sub">Yokohama · London · Manila · Front Row</span></div>`;
  const runwayAtelier=`<div class="runway-section" id="sec-atelier"><span class="runway-tag">ACT II · ATELIER</span><strong>器物與工藝</strong><span class="runway-sub">Writing · Paper · Desk Tools · Craft</span></div>`;
@@ -200,15 +200,15 @@ function issue20261218Page(opts={}){
  const cards=[cardList[0],runwayCircuit,cardList[3],cardList[1],cardList[2],cardList[6],runwayAtelier,cardList[4],cardList[5],runwayOff,offTerritory,offVisit].join("");
  return `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GSW 全球文具週報｜${esc(issue.id)}</title><meta name="description" content="${esc(issue.description)}"><link rel="canonical" href="${esc(canonicalUrl)}"><meta property="og:type" content="website"><meta property="og:site_name" content="GSW 全球文具週報"><meta property="og:title" content="GSW 全球文具週報｜${esc(issue.id)}"><meta property="og:description" content="${esc(issue.description)}"><meta property="og:url" content="${esc(canonicalUrl)}"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="GSW 全球文具週報｜${esc(issue.id)}"><meta name="twitter:description" content="${esc(issue.description)}"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet"><style>
 :root {
-  --bg: #f7f3ea;
-  --paper: #fffdf7;
-  --ink: #171512;
-  --ink-soft: #5a5142;
-  --ink-muted: #6b6252;
-  --gold: #a07c2c;
-  --gold-light: #c9a86a;
-  --border: #ddd2bd;
-  --border-strong: #cfc2a6;
+ --bg: #f7f3ea;
+ --paper: #fffdf7;
+ --ink: #171512;
+ --ink-soft: #5a5142;
+ --ink-muted: #6b6252;
+ --gold: #a07c2c;
+ --gold-light: #c9a86a;
+ --border: #ddd2bd;
+ --border-strong: #cfc2a6;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
@@ -286,9 +286,9 @@ a { color: #8a5a12; text-underline-offset: 3px; }
 section.box { background: var(--paper); border: 1px solid var(--border); border-top: 3px solid var(--ink); padding: clamp(22px, 2.5vw, 32px); min-width: 0; scroll-margin-top: 68px; }
 section.box h2 { font-size: 26px; }
 section.box p[lang="en"] { line-height: 1.65; }
-#ipaper .ipaper-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; list-style: none; margin: 18px 0 0; padding: 0; counter-reset: ipaper; }
-#ipaper .ipaper-list li { background: #fff; border: 1px solid var(--border); border-top: 4px solid var(--gold); padding: 18px; line-height: 1.75; counter-increment: ipaper; }
-#ipaper .ipaper-list li::before { content: counter(ipaper); display: block; font-family: "Noto Serif TC", serif; font-weight: 900; font-size: 22px; color: var(--gold); margin-bottom: 6px; }
+#shopnote .shopnote-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; list-style: none; margin: 18px 0 0; padding: 0; counter-reset: ; }
+#shopnote .shopnote-list li { background: #fff; border: 1px solid var(--border); border-top: 4px solid var(--gold); padding: 18px; line-height: 1.75; counter-increment: ; }
+#shopnote .shopnote-list li::before { content: counter(shopnote); display: block; font-family: "Noto Serif TC", serif; font-weight: 900; font-size: 22px; color: var(--gold); margin-bottom: 6px; }
 .tw-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 22px; align-items: stretch; margin-top: 18px; }
 .tw-item { border: 1px solid var(--border); background: #fff; padding: 22px; min-width: 0; display: flex; flex-direction: column; }
 .tw-big { border-top: 5px solid var(--ink); }
@@ -350,169 +350,169 @@ button { margin-top: 16px; background: var(--ink); color: var(--bg); border: 0; 
 .hp { position: absolute; left: -9999px; }
 footer { text-align: center; color: var(--ink-muted); font-size: 13px; padding: 28px 18px 40px; }
 @media (max-width: 1100px) and (min-width: 641px) {
-  .comic { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .panel:nth-child(4n) { border-right: 2px solid #000; }
-  .panel:nth-child(2n) { border-right: 0; }
-  .panel:nth-child(n+5) { border-bottom: 2px solid #000; }
-  .panel:nth-child(n+7) { border-bottom: 0; }
+ .comic { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+ .panel:nth-child(4n) { border-right: 2px solid #000; }
+ .panel:nth-child(2n) { border-right: 0; }
+ .panel:nth-child(n+5) { border-bottom: 2px solid #000; }
+ .panel:nth-child(n+7) { border-bottom: 0; }
 }
 @media (max-width: 900px) {
-  .grid { grid-template-columns: minmax(0, 1fr); }
-  .tw-grid { grid-template-columns: minmax(0, 1fr); }
-  #ipaper .ipaper-list { grid-template-columns: minmax(0, 1fr); }
+ .grid { grid-template-columns: minmax(0, 1fr); }
+ .tw-grid { grid-template-columns: minmax(0, 1fr); }
+ #shopnote .shopnote-list { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
-  body { font-size: 16px; line-height: 1.75; }
-  header { padding: 22px 16px 14px; }
-  nav[aria-label="本週導覽與語言切換"] { padding: 10px 12px; font-size: 13px; }
-  main { padding: 20px 12px 44px; }
-  .layout { gap: 24px; }
-  .card, section.box { padding: 18px; }
-  .card.lead { padding: 20px 18px; }
-  .card.lead h2 { font-size: 28px; }
-  h2 { font-size: 23px; }
-  .gallery { grid-template-columns: minmax(0, 1fr); }
-  .comic { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .panel { padding: 30px 8px 10px; }
-  .panel:nth-child(4n) { border-right: 2px solid #000; }
-  .panel:nth-child(2n) { border-right: 0; }
-  .panel:nth-child(n+5) { border-bottom: 2px solid #000; }
-  .panel:nth-child(n+7) { border-bottom: 0; }
-  .bubble { font-size: 13.5px; padding: 8px 10px; }
-  .joke-en { grid-template-columns: minmax(0, 1fr); }
-  .history-table { font-size: 12.5px; }
-  .history-table th, .history-table td { padding: 8px 6px; }
-  #feedback button { width: 100%; }
+ body { font-size: 16px; line-height: 1.75; }
+ header { padding: 22px 16px 14px; }
+ nav[aria-label="本週導覽與語言切換"] { padding: 10px 12px; font-size: 13px; }
+ main { padding: 20px 12px 44px; }
+ .layout { gap: 24px; }
+ .card, section.box { padding: 18px; }
+ .card.lead { padding: 20px 18px; }
+ .card.lead h2 { font-size: 28px; }
+ h2 { font-size: 23px; }
+ .gallery { grid-template-columns: minmax(0, 1fr); }
+ .comic { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+ .panel { padding: 30px 8px 10px; }
+ .panel:nth-child(4n) { border-right: 2px solid #000; }
+ .panel:nth-child(2n) { border-right: 0; }
+ .panel:nth-child(n+5) { border-bottom: 2px solid #000; }
+ .panel:nth-child(n+7) { border-bottom: 0; }
+ .bubble { font-size: 13.5px; padding: 8px 10px; }
+ .joke-en { grid-template-columns: minmax(0, 1fr); }
+ .history-table { font-size: 12.5px; }
+ .history-table th, .history-table td { padding: 8px 6px; }
+ #feedback button { width: 100%; }
 }
 .related a { display: block !important; min-height: auto; padding: 4px 0; }
 .related-src { display: block; margin-top: 2px; }
 .tw-item .links { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 /* 導覽列點擊與當前位置高亮（支援手機觸控） */
 .nav-links a {
-  -webkit-tap-highlight-color: rgba(160, 124, 44, 0.2);
-  border-radius: 3px;
-  padding: 4px 6px;
+ -webkit-tap-highlight-color: rgba(160, 124, 44, 0.2);
+ border-radius: 3px;
+ padding: 4px 6px;
 }
 .nav-links a:active,
 .nav-links a.active {
-  color: #a07c2c;
-  font-weight: 700;
-  border-bottom-color: #a07c2c;
-  background: rgba(160, 124, 44, 0.12);
+ color: #a07c2c;
+ font-weight: 700;
+ border-bottom-color: #a07c2c;
+ background: rgba(160, 124, 44, 0.12);
 }
 
 /* 跳轉到指定文章或區塊時，卡片外框亮起金色提示 */
 .card:target,
 section.box:target {
-  border-color: #a07c2c;
-  border-top-color: #a07c2c;
-  box-shadow: 0 0 0 3px rgba(160, 124, 44, 0.28);
-  transition: box-shadow .25s ease, border-color .25s ease;
+ border-color: #a07c2c;
+ border-top-color: #a07c2c;
+ box-shadow: 0 0 0 3px rgba(160, 124, 44, 0.28);
+ transition: box-shadow .25s ease, border-color .25s ease;
 }
 /* Fashion Week 全球巡迴場次分隔條（2026-12-18 測試版） */
 .runway-section {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  border-top: 3px solid #171512;
-  border-bottom: 1px solid #171512;
-  padding: 12px 4px;
-  margin-top: 12px;
-  scroll-margin-top: 68px;
+ grid-column: 1 / -1;
+ display: flex;
+ align-items: baseline;
+ flex-wrap: wrap;
+ gap: 8px 16px;
+ border-top: 3px solid #171512;
+ border-bottom: 1px solid #171512;
+ padding: 12px 4px;
+ margin-top: 12px;
+ scroll-margin-top: 68px;
 }
 .runway-tag {
-  font-family: "Noto Sans TC", sans-serif;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: .24em;
-  color: #a07c2c;
-  text-transform: uppercase;
+ font-family: "Noto Sans TC", sans-serif;
+ font-size: 11.5px;
+ font-weight: 700;
+ letter-spacing: .24em;
+ color: #a07c2c;
+ text-transform: uppercase;
 }
 .runway-section strong {
-  font-family: "Noto Serif TC", serif;
-  font-size: 22px;
-  letter-spacing: .08em;
-  color: #171512;
+ font-family: "Noto Serif TC", serif;
+ font-size: 22px;
+ letter-spacing: .08em;
+ color: #171512;
 }
 .runway-sub {
-  margin-left: auto;
-  font-family: "Noto Sans TC", sans-serif;
-  font-size: 12px;
-  letter-spacing: .12em;
-  color: #6b6252;
+ margin-left: auto;
+ font-family: "Noto Sans TC", sans-serif;
+ font-size: 12px;
+ letter-spacing: .12em;
+ color: #6b6252;
 }
 @media (max-width: 640px) {
-  .runway-sub { margin-left: 0; width: 100%; }
+ .runway-sub { margin-left: 0; width: 100%; }
 }
 /* 熱度訊號條與社群原聲金句（2026-12-18 Master Spec） */
 .signal-bar {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  font-family: "Noto Sans TC", sans-serif;
-  font-size: 12px;
-  letter-spacing: .04em;
-  color: #8a5a12;
-  background: rgba(160, 124, 44, 0.09);
-  border: 1px solid #ddd2bd;
-  padding: 4px 10px;
-  margin: 0 0 12px;
-  border-radius: 2px;
+ display: inline-flex;
+ flex-wrap: wrap;
+ gap: 6px 12px;
+ font-family: "Noto Sans TC", sans-serif;
+ font-size: 12px;
+ letter-spacing: .04em;
+ color: #8a5a12;
+ background: rgba(160, 124, 44, 0.09);
+ border: 1px solid #ddd2bd;
+ padding: 4px 10px;
+ margin: 0 0 12px;
+ border-radius: 2px;
 }
 .lead .signal-bar {
-  color: #e3c98f;
-  background: rgba(201, 168, 106, 0.14);
-  border-color: #4a4234;
+ color: #e3c98f;
+ background: rgba(201, 168, 106, 0.14);
+ border-color: #4a4234;
 }
 .quote-line {
-  margin: 12px 0;
-  padding: 10px 14px;
-  background: #f7f3ea;
-  border-left: 3px solid #171512;
-  font-family: "Noto Serif TC", serif;
-  font-size: 15px;
-  line-height: 1.65;
-  color: #171512;
+ margin: 12px 0;
+ padding: 10px 14px;
+ background: #f7f3ea;
+ border-left: 3px solid #171512;
+ font-family: "Noto Serif TC", serif;
+ font-size: 15px;
+ line-height: 1.65;
+ color: #171512;
 }
 .quote-line cite {
-  display: block;
-  margin-top: 4px;
-  font-style: normal;
-  font-family: "Noto Sans TC", sans-serif;
-  font-size: 12px;
-  color: #6b6252;
+ display: block;
+ margin-top: 4px;
+ font-style: normal;
+ font-family: "Noto Sans TC", sans-serif;
+ font-size: 12px;
+ color: #6b6252;
 }
 .lead .quote-line {
-  background: #23201b;
-  border-left-color: #c9a86a;
-  color: #f7f3ea;
+ background: #23201b;
+ border-left-color: #c9a86a;
+ color: #f7f3ea;
 }
 .lead .quote-line cite { color: #d8cfbc; }
 .quote-line cite a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 </style></head><body>
 <header><div class="kicker">GSW · GLOBAL STATIONERY WEEKLY</div><h1>GSW 全球文具週報</h1><div class="date">${esc(issue.dateLine)}</div></header>
 <nav aria-label="本週導覽與語言切換">
-  <div class="nav-links">
-    <a href="#story-1">本週大秀</a>
-    <a href="#sec-circuit">全球巡迴</a>
-    <a href="#sec-atelier">器物工藝</a>
-    <a href="#sec-offschedule">場外直擊</a>
-    <a href="#ipaper">買手筆記</a>
-    <a href="#taiwan">台灣現場</a>
-    <a href="#joke">漫畫</a>
-    <a href="#archive">歷史</a>
-  </div>
-  <div class="lang-switch" role="group" aria-label="語言顯示切換">
-    <button type="button" data-mode="both" class="active">雙語</button>
-    <button type="button" data-mode="zh">僅中文</button>
-    <button type="button" data-mode="en">EN</button>
-  </div>
+ <div class="nav-links">
+ <a href="#story-1">本週大秀</a>
+ <a href="#sec-circuit">全球巡迴</a>
+ <a href="#sec-atelier">器物工藝</a>
+ <a href="#sec-offschedule">場外直擊</a>
+ <a href="#shopnote">買手筆記</a>
+ <a href="#taiwan">台灣現場</a>
+ <a href="#joke">漫畫</a>
+ <a href="#archive">歷史</a>
+ </div>
+ <div class="lang-switch" role="group" aria-label="語言顯示切換">
+ <button type="button" data-mode="both" class="active">雙語</button>
+ <button type="button" data-mode="zh">僅中文</button>
+ <button type="button" data-mode="en">EN</button>
+ </div>
 </nav>
 <main><div class="layout"><div class="intro"><div lang="zh-Hant">本週看全球文具、紙類、鋼筆與手帳動向：年末結算、2027 手帳準備與墨水降臨曆是主旋律，來源拉到韓國、日本、歐洲與東南亞，台灣能看到的少一點，給台灣讀者全球視野。每則圖文並陳、附出處連結。本站使用開源架站，所有資訊從網路上取得，由 AI 自動書寫整理。</div><hr class="lang-divider"><div lang="en">This week in global stationery, paper, fountain pens and planners: year-end wrap-ups, 2027 planner prep and ink advent calendars lead, with sources reaching Korea, Japan, Europe and Southeast Asia — less of what Taiwan already sees, more of a global view. Every story pairs images with source links. This site is built with open-source tools; all information is gathered from the web and written automatically by AI.</div></div>
 <div class="grid">${cards}</div>
-<div class="boxes"><section class="box" id="ipaper"><div class="cat">BUYER'S NOTE｜買手筆記</div><h2 lang="zh-Hant">這週可以這樣用</h2><p lang="en"><strong>How to use this week:</strong> year-end planner test-writing, paper education by testing, binder and thick-paper demand, and an in-store ink advent activity.</p><hr class="lang-divider"><ol class="ipaper-list" lang="zh-Hant">
+<div class="boxes"><section class="box" id="shopnote"><div class="cat">BUYER'S NOTE｜買手筆記</div><h2 lang="zh-Hant">這週可以這樣用</h2><p lang="en"><strong>How to use this week:</strong> year-end planner test-writing, paper education by testing, binder and thick-paper demand, and an in-store ink advent activity.</p><hr class="lang-divider"><ol class="-list" lang="zh-Hant">
 <li>年末推「2027 第一本筆記本」試寫，呼應全球 techo kaigi 熱潮。</li>
 <li>紙張教育內容用試寫證明：80gsm、120gsm、墨色與攤平手感，親手寫過比講品牌有用。</li>
 <li>活頁系統和厚紙淡點陣是明確需求，東康 26 孔和 UCCU 活頁可對應宣傳。</li>
@@ -520,8 +520,8 @@ section.box:target {
 
 <section class="box" id="taiwan" aria-label="台灣文具新聞 Taiwan Stationery News"><div class="cat">LOCAL POP-UP｜台灣現場・出去走走</div><h2 lang="zh-Hant">台灣這週：出去走走看手帳</h2><p lang="zh-Hant">全球看完，回到台灣。這一欄每週二則，一大一小，其中一則以能出去走走為主，時間、地點、票價寫清楚。</p><hr class="lang-divider" aria-label="English below"><p lang="en"><strong>Taiwan this week:</strong> two local stories, one big and one small, with at least one worth going out for — dates, place and admission spelled out.</p>
 <div class="tw-grid">
-<article class="tw-item tw-big"><span class="tw-badge">大新聞・出去走走</span><div class="cat" lang="zh-Hant">台中・手帳試寫</div><h3 lang="zh-Hant">這個週末去台中試寫 100 本手帳：第 13 回百本手帳最終場，免費入場</h3><p class="lede" lang="zh-Hant"><strong>結論先行：</strong>12 月 19、20 日台中場免費入場，帶自己的原子筆或鋼筆，就能一次試寫 100 本日本手帳。</p>${fig(orig("https://yuhaoyun.thothcdn.com/images/yuhaoyun.world/upload_file/041bbee5-4967-483f-b2f7-132255664fa6.jpg","百本手帳試寫台北場現場照片（2026/12/05）：桌上排滿試寫手帳，台中最終場 12/19–20 接棒","yuhaoyun.world","https://yuhaoyun.world/blog/3610fe80-bc94-4186-af8a-a3734ac045d4"),"hero")}<div class="lang-block" lang="zh-Hant"><div class="lang-label">中文</div><p>第 13 回「100 本手帳！試寫評比大選」今年最後一站到台中。現場可以試寫日本 100 本手帳商品，也看得到 iMAT 百本手帳展示牆；主辦貼文特別邀大家帶自己喜歡的筆來試。</p><p>這是能出去走走的那一則：不用先買，紙、格式、攤平和墨色，現場一本一本寫過再決定 2027 用哪一本。把握這個週末，出去走走、親手試寫。</p></div><div class="tw-info" lang="zh-Hant"><strong>時間：</strong><a href="#" class="add-cal" data-title="百本手帳試寫台中最終場" data-start="20261219" data-end="20261221" data-location="司創仁和匯鉅設計有限公司，台中市西屯區河南路一段 170 號 2 樓之 1（台中捷運文華高中站旁）" data-desc="第 13 回「100 本手帳！試寫評比大選」台中最終場，2026/12/19–20 每日 11:00–17:00，免費入場，帶自己慣用的原子筆或鋼筆試寫 100 本日本手帳。GSW 全球文具週報 https://gsw.ipaper.dpdns.org/" title="加入日曆 (.ics)">2026 年 12 月 19 日（星期六）–12 月 20 日（星期日）11:00–17:00 📅</a> <a class="gcal" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=%E7%99%BE%E6%9C%AC%E6%89%8B%E5%B8%B3%E8%A9%A6%E5%AF%AB%E5%8F%B0%E4%B8%AD%E6%9C%80%E7%B5%82%E5%A0%B4&amp;dates=20261219%2F20261221&amp;details=%E7%AC%AC%2013%20%E5%9B%9E%E3%80%8C100%20%E6%9C%AC%E6%89%8B%E5%B8%B3%EF%BC%81%E8%A9%A6%E5%AF%AB%E8%A9%95%E6%AF%94%E5%A4%A7%E9%81%B8%E3%80%8D%E5%8F%B0%E4%B8%AD%E6%9C%80%E7%B5%82%E5%A0%B4%EF%BC%8C2026%2F12%2F19%E2%80%9320%20%E6%AF%8F%E6%97%A5%2011%3A00%E2%80%9317%3A00%EF%BC%8C%E5%85%8D%E8%B2%BB%E5%85%A5%E5%A0%B4%EF%BC%8C%E5%B8%B6%E8%87%AA%E5%B7%B1%E6%85%A3%E7%94%A8%E7%9A%84%E5%8E%9F%E5%AD%90%E7%AD%86%E6%88%96%E9%8B%BC%E7%AD%86%E8%A9%A6%E5%AF%AB%20100%20%E6%9C%AC%E6%97%A5%E6%9C%AC%E6%89%8B%E5%B8%B3%E3%80%82GSW%20%E5%85%A8%E7%90%83%E6%96%87%E5%85%B7%E9%80%B1%E5%A0%B1%20https%3A%2F%2Fgsw.ipaper.dpdns.org%2F&amp;location=%E5%8F%B8%E5%89%B5%E4%BB%81%E5%92%8C%E5%8C%AF%E9%89%85%E8%A8%AD%E8%A8%88%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8%EF%BC%8C%E5%8F%B0%E4%B8%AD%E5%B8%82%E8%A5%BF%E5%B1%AF%E5%8D%80%E6%B2%B3%E5%8D%97%E8%B7%AF%E4%B8%80%E6%AE%B5%20170%20%E8%99%9F%202%20%E6%A8%93%E4%B9%8B%201%EF%BC%88%E5%8F%B0%E4%B8%AD%E6%8D%B7%E9%81%8B%E6%96%87%E8%8F%AF%E9%AB%98%E4%B8%AD%E7%AB%99%E6%97%81%EF%BC%89&amp;ctz=Asia%2FTaipei" target="_blank" rel="noopener">Google 日曆 ↗</a><br><strong>地點：</strong><a href="https://www.google.com/maps/search/?api=1&amp;query=%E5%8F%B8%E5%89%B5%E4%BB%81%E5%92%8C%E5%8C%AF%E9%89%85%E8%A8%AD%E8%A8%88%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8%20%E5%8F%B0%E4%B8%AD%E5%B8%82%E8%A5%BF%E5%B1%AF%E5%8D%80%E6%B2%B3%E5%8D%97%E8%B7%AF%E4%B8%80%E6%AE%B5170%E8%99%9F2%E6%A8%93%E4%B9%8B1" target="_blank" rel="noopener">司創仁和匯鉅設計有限公司，台中市西屯區河南路一段 170 號 2 樓之 1（台中捷運文華高中站旁） 📍</a><br><strong>票價：</strong>免費入場<br><strong>帶什麼：</strong>自己慣用的原子筆或鋼筆</div><hr class="lang-divider" aria-label="English below"><div class="lang-block" lang="en"><div class="lang-label">English</div><h3 class="en-title">This weekend in Taichung: test-write 100 planners, free entry</h3><div class="en-cat">Taichung · Planner test-writing</div><p class="lede-en"><strong>Bottom line:</strong> the Taichung finale runs 19–20 December with free entry; bring your own ballpoint or fountain pen and test-write 100 Japanese planners.</p><p>The 13th “100 Notebooks! Trial Writing Comparison” ends its Taiwan tour in Taichung, after Taipei and Yilan. Visitors can try Japanese planner samples and see the iMAT 100-notebook display wall. Paper, layout, lay-flat binding and ink colour are easier to judge by writing than by reading specs.</p></div><div class="tw-info" lang="en"><strong>When:</strong> <a href="#" class="add-cal" data-title="100 Planners Trial Writing — Taichung Finale" data-start="20261219" data-end="20261221" data-location="Si Chuang Ren He Hui Ju Design Co., 2F-1, No. 170, Sec. 1, Henan Rd., Xitun District, Taichung (by Taichung MRT Wen-Hua Senior High School Station)" data-desc="The 13th 100 Notebooks Trial Writing Comparison, Taichung finale, 19–20 Dec 2026, 11:00–17:00 daily. Free entry; bring your usual ballpoint or fountain pen. GSW https://gsw.ipaper.dpdns.org/" title="Add to calendar (.ics)">Sat 19 – Sun 20 December 2026, 11:00–17:00 📅</a> <a class="gcal" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=100%20Planners%20Trial%20Writing%20%E2%80%94%20Taichung%20Finale&amp;dates=20261219%2F20261221&amp;details=The%2013th%20100%20Notebooks%20Trial%20Writing%20Comparison%2C%20Taichung%20finale%2C%2019%E2%80%9320%20Dec%202026%2C%2011%3A00%E2%80%9317%3A00%20daily.%20Free%20entry%3B%20bring%20your%20usual%20ballpoint%20or%20fountain%20pen.%20GSW%20https%3A%2F%2Fgsw.ipaper.dpdns.org%2F&amp;location=Si%20Chuang%20Ren%20He%20Hui%20Ju%20Design%20Co.%2C%202F-1%2C%20No.%20170%2C%20Sec.%201%2C%20Henan%20Rd.%2C%20Xitun%20District%2C%20Taichung%20%28by%20Taichung%20MRT%20Wen-Hua%20Senior%20High%20School%20Station%29&amp;ctz=Asia%2FTaipei" target="_blank" rel="noopener">Google Calendar ↗</a><br><strong>Where:</strong> <a href="https://www.google.com/maps/search/?api=1&amp;query=%E5%8F%B8%E5%89%B5%E4%BB%81%E5%92%8C%E5%8C%AF%E9%89%85%E8%A8%AD%E8%A8%88%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8%20%E5%8F%B0%E4%B8%AD%E5%B8%82%E8%A5%BF%E5%B1%AF%E5%8D%80%E6%B2%B3%E5%8D%97%E8%B7%AF%E4%B8%80%E6%AE%B5170%E8%99%9F2%E6%A8%93%E4%B9%8B1" target="_blank" rel="noopener">Si Chuang Ren He Hui Ju Design Co., 2F-1, No. 170, Sec. 1, Henan Rd., Xitun District, Taichung (by Taichung MRT Wen-Hua Senior High School Station) 📍</a><br><strong>Admission:</strong> free<br><strong>Bring:</strong> your usual ballpoint or fountain pen</div><div class="srcbox"><span lang="zh-Hant">出處：</span><div class="links"><a href="https://www.threads.com/@techo.tw/post/DhCPzEEFnvb" target="_blank" rel="noopener">百本手帳 Threads 2026-12-17 ↗</a><a href="https://www.threads.com/@naomiao77/post/Dg9Zv0Jo2vZ" target="_blank" rel="noopener">Naomiao Threads 2026-12-15 ↗</a><a href="https://www.threads.com/@test105_g/post/DgMoUJGn22p" target="_blank" rel="noopener">Threads 三場次海報 ↗</a><a href="https://www.facebook.com/zheng.xiu.juan.866747/posts/pfbid0UKettVq6pGpKDWqs6TJjJ1VzGNm4AW3zMwrbHwnj1DWwuAgZGUs4Tgh3zaH5HKrMl" target="_blank" rel="noopener">Facebook 台中場海報 ↗</a><a href="https://www.instagram.com/reel/DhDIh9rp9vo/" target="_blank" rel="noopener">Instagram iMAT 手帳牆 ↗</a><a href="https://yuhaoyun.world/blog/3610fe80-bc94-4186-af8a-a3734ac045d4" target="_blank" rel="noopener">yuhaoyun.world 台北場紀錄 ↗</a></div></div></article>
-<article class="tw-item tw-small"><span class="tw-badge">小新聞</span><div class="cat" lang="zh-Hant">台中・印章展</div><h3 lang="zh-Hant">印章遊樂園在興安分館，套色印章展到 12 月 31 日</h3><p class="lede" lang="zh-Hant"><strong>結論先行：</strong>臺中市立圖書館興安分館一樓中庭有套色印章展，12 月 1 日到 31 日，借書順路就能看、能蓋。</p><div class="lang-block" lang="zh-Hant"><div class="lang-label">中文</div><p>「印章遊樂園」由六街文具房合作，現場有 4 套特別設計的套色印章與蓋章小卡，還有自由體驗區可用印章與色筆在體驗紙上創作，完成可帶回家，也歡迎用自己的筆記本蓋章留念。</p></div><div class="tw-info" lang="zh-Hant"><strong>時間：</strong><a href="#" class="add-cal" data-title="印章遊樂園｜興安分館套色印章展" data-start="20261201" data-end="20270101" data-location="臺中市立圖書館興安分館 1F 中庭大廳，臺中市北屯區興安路一段 162 號" data-desc="臺中市立圖書館興安分館 1F 中庭「印章遊樂園」套色印章展，2026/12/01–31，配合圖書館開館，週一休館。可蓋章、自由體驗，也可用自己的筆記本蓋章留念。GSW 全球文具週報 https://gsw.ipaper.dpdns.org/" title="加入日曆 (.ics)">2026 年 12 月 1 日–12 月 31 日（配合圖書館開館，週一休館） 📅</a> <a class="gcal" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=%E5%8D%B0%E7%AB%A0%E9%81%8A%E6%A8%82%E5%9C%92%EF%BD%9C%E8%88%88%E5%AE%89%E5%88%86%E9%A4%A8%E5%A5%97%E8%89%B2%E5%8D%B0%E7%AB%A0%E5%B1%95&amp;dates=20261201%2F20270101&amp;details=%E8%87%BA%E4%B8%AD%E5%B8%82%E7%AB%8B%E5%9C%96%E6%9B%B8%E9%A4%A8%E8%88%88%E5%AE%89%E5%88%86%E9%A4%A8%201F%20%E4%B8%AD%E5%BA%AD%E3%80%8C%E5%8D%B0%E7%AB%A0%E9%81%8A%E6%A8%82%E5%9C%92%E3%80%8D%E5%A5%97%E8%89%B2%E5%8D%B0%E7%AB%A0%E5%B1%95%EF%BC%8C2026%2F12%2F01%E2%80%9331%EF%BC%8C%E9%85%8D%E5%90%88%E5%9C%96%E6%9B%B8%E9%A4%A8%E9%96%8B%E9%A4%A8%EF%BC%8C%E9%80%B1%E4%B8%80%E4%BC%91%E9%A4%A8%E3%80%82%E5%8F%AF%E8%93%8B%E7%AB%A0%E3%80%81%E8%87%AA%E7%94%B1%E9%AB%94%E9%A9%97%EF%BC%8C%E4%B9%9F%E5%8F%AF%E7%94%A8%E8%87%AA%E5%B7%B1%E7%9A%84%E7%AD%86%E8%A8%98%E6%9C%AC%E8%93%8B%E7%AB%A0%E7%95%99%E5%BF%B5%E3%80%82GSW%20%E5%85%A8%E7%90%83%E6%96%87%E5%85%B7%E9%80%B1%E5%A0%B1%20https%3A%2F%2Fgsw.ipaper.dpdns.org%2F&amp;location=%E8%87%BA%E4%B8%AD%E5%B8%82%E7%AB%8B%E5%9C%96%E6%9B%B8%E9%A4%A8%E8%88%88%E5%AE%89%E5%88%86%E9%A4%A8%201F%20%E4%B8%AD%E5%BA%AD%E5%A4%A7%E5%BB%B3%EF%BC%8C%E8%87%BA%E4%B8%AD%E5%B8%82%E5%8C%97%E5%B1%AF%E5%8D%80%E8%88%88%E5%AE%89%E8%B7%AF%E4%B8%80%E6%AE%B5%20162%20%E8%99%9F&amp;ctz=Asia%2FTaipei" target="_blank" rel="noopener">Google 日曆 ↗</a><br><strong>地點：</strong><a href="https://www.google.com/maps/search/?api=1&amp;query=%E8%87%BA%E4%B8%AD%E5%B8%82%E7%AB%8B%E5%9C%96%E6%9B%B8%E9%A4%A8%E8%88%88%E5%AE%89%E5%88%86%E9%A4%A8%20%E8%87%BA%E4%B8%AD%E5%B8%82%E5%8C%97%E5%B1%AF%E5%8D%80%E8%88%88%E5%AE%89%E8%B7%AF%E4%B8%80%E6%AE%B5162%E8%99%9F" target="_blank" rel="noopener">臺中市立圖書館興安分館 1F 中庭大廳，臺中市北屯區興安路一段 162 號 📍</a></div><hr class="lang-divider" aria-label="English below"><div class="lang-block" lang="en"><div class="lang-label">English</div><h3 class="en-title">Stamp Playground at Xing'an Library until 31 December</h3><div class="en-cat">Taichung · Stamp exhibition</div><p class="lede-en"><strong>Bottom line:</strong> a colour-layered stamp exhibition runs in the atrium of Xing'an Library in Taichung from 1 to 31 December — easy to see and try while borrowing books.</p><p>Presented with 6street stationery, the show offers four specially designed layered stamp sets with souvenir cards, plus a free activity area to stamp and draw on activity paper, or stamp your own notebook.</p></div><div class="tw-info" lang="en"><strong>When:</strong> <a href="#" class="add-cal" data-title="Stamp Playground at Xing&#x27;an Library" data-start="20261201" data-end="20270101" data-location="1F atrium, Xing&#x27;an Branch, Taichung Public Library, No. 162, Sec. 1, Xing&#x27;an Rd., Beitun District, Taichung" data-desc="Colour-layered stamp exhibition in the 1F atrium of Xing&#x27;an Branch, Taichung Public Library, 1–31 Dec 2026, during library hours (closed Mondays). GSW https://gsw.ipaper.dpdns.org/" title="Add to calendar (.ics)">1–31 December 2026, during library hours (closed Mondays) 📅</a> <a class="gcal" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Stamp%20Playground%20at%20Xing%27an%20Library&amp;dates=20261201%2F20270101&amp;details=Colour-layered%20stamp%20exhibition%20in%20the%201F%20atrium%20of%20Xing%27an%20Branch%2C%20Taichung%20Public%20Library%2C%201%E2%80%9331%20Dec%202026%2C%20during%20library%20hours%20%28closed%20Mondays%29.%20GSW%20https%3A%2F%2Fgsw.ipaper.dpdns.org%2F&amp;location=1F%20atrium%2C%20Xing%27an%20Branch%2C%20Taichung%20Public%20Library%2C%20No.%20162%2C%20Sec.%201%2C%20Xing%27an%20Rd.%2C%20Beitun%20District%2C%20Taichung&amp;ctz=Asia%2FTaipei" target="_blank" rel="noopener">Google Calendar ↗</a><br><strong>Where:</strong> <a href="https://www.google.com/maps/search/?api=1&amp;query=%E8%87%BA%E4%B8%AD%E5%B8%82%E7%AB%8B%E5%9C%96%E6%9B%B8%E9%A4%A8%E8%88%88%E5%AE%89%E5%88%86%E9%A4%A8%20%E8%87%BA%E4%B8%AD%E5%B8%82%E5%8C%97%E5%B1%AF%E5%8D%80%E8%88%88%E5%AE%89%E8%B7%AF%E4%B8%80%E6%AE%B5162%E8%99%9F" target="_blank" rel="noopener">1F atrium, Xing'an Branch, Taichung Public Library, No. 162, Sec. 1, Xing'an Rd., Beitun District, Taichung 📍</a></div><div class="srcbox"><span lang="zh-Hant">出處：</span><div class="links"><a href="https://www.taichung.gov.tw/8868/8872/12026/3426269" target="_blank" rel="noopener">臺中市政府 2026-12-01 ↗</a><a href="https://www.6street.com.tw/zh-hant/blog/posts/banana-lin-6street-xstamper-quix-" target="_blank" rel="noopener">六街文具房 2026-11-06 ↗</a></div></div></article>
+<article class="tw-item tw-big"><span class="tw-badge">大新聞・出去走走</span><div class="cat" lang="zh-Hant">・手帳試寫</div><h3 lang="zh-Hant">這個週末去試寫 100 本手帳：第 13 回百本手帳最終場，免費入場</h3><p class="lede" lang="zh-Hant"><strong>結論先行：</strong>12 月 19、20 日場免費入場，帶自己的原子筆或鋼筆，就能一次試寫 100 本日本手帳。</p>${fig(orig("https://yuhaoyun.thothcdn.com/images/yuhaoyun.world/upload_file/041bbee5-4967-483f-b2f7-132255664fa6.jpg","百本手帳試寫台北場現場照片（2026/12/05）：桌上排滿試寫手帳，最終場 12/19–20 接棒","yuhaoyun.world","https://yuhaoyun.world/blog/3610fe80-bc94-4186-af8a-a3734ac045d4"),"hero")}<div class="lang-block" lang="zh-Hant"><div class="lang-label">中文</div><p>第 13 回「100 本手帳！試寫評比大選」今年最後一站到。現場可以試寫日本 100 本手帳商品，也看得到 iMAT 百本手帳展示牆；主辦貼文特別邀大家帶自己喜歡的筆來試。</p><p>這是能出去走走的那一則：不用先買，紙、格式、攤平和墨色，現場一本一本寫過再決定 2027 用哪一本。把握這個週末，出去走走、親手試寫。</p></div><div class="tw-info" lang="zh-Hant"><strong>時間：</strong><a href="#" class="add-cal" data-title="百本手帳試寫最終場" data-start="20261219" data-end="20261221" data-location="司創仁和匯鉅設計有限公司，市西屯區河南路一段 170 號 2 樓之 1（捷運文華高中站旁）" data-desc="第 13 回「100 本手帳！試寫評比大選」最終場，2026/12/19–20 每日 11:00–17:00，免費入場，帶自己慣用的原子筆或鋼筆試寫 100 本日本手帳。GSW 全球文具週報 " title="加入日曆 (.ics)">2026 年 12 月 19 日（星期六）–12 月 20 日（星期日）11:00–17:00 📅</a> <a class="gcal" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=%E7%99%BE%E6%9C%AC%E6%89%8B%E5%B8%B3%E8%A9%A6%E5%AF%AB%E5%8F%B0%E4%B8%AD%E6%9C%80%E7%B5%82%E5%A0%B4&amp;dates=20261219%2F20261221&amp;details=%E7%AC%AC%2013%20%E5%9B%9E%E3%80%8C100%20%E6%9C%AC%E6%89%8B%E5%B8%B3%EF%BC%81%E8%A9%A6%E5%AF%AB%E8%A9%95%E6%AF%94%E5%A4%A7%E9%81%B8%E3%80%8D%E5%8F%B0%E4%B8%AD%E6%9C%80%E7%B5%82%E5%A0%B4%EF%BC%8C2026%2F12%2F19%E2%80%9320%20%E6%AF%8F%E6%97%A5%2011%3A00%E2%80%9317%3A00%EF%BC%8C%E5%85%8D%E8%B2%BB%E5%85%A5%E5%A0%B4%EF%BC%8C%E5%B8%B6%E8%87%AA%E5%B7%B1%E6%85%A3%E7%94%A8%E7%9A%84%E5%8E%9F%E5%AD%90%E7%AD%86%E6%88%96%E9%8B%BC%E7%AD%86%E8%A9%A6%E5%AF%AB%20100%20%E6%9C%AC%E6%97%A5%E6%9C%AC%E6%89%8B%E5%B8%B3%E3%80%82GSW%20%E5%85%A8%E7%90%83%E6%96%87%E5%85%B7%E9%80%B1%E5%A0%B1%20https%3A%2F%2Fgsw..dpdns.org%2F&amp;location=%E5%8F%B8%E5%89%B5%E4%BB%81%E5%92%8C%E5%8C%AF%E9%89%85%E8%A8%AD%E8%A8%88%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8%EF%BC%8C%E5%8F%B0%E4%B8%AD%E5%B8%82%E8%A5%BF%E5%B1%AF%E5%8D%80%E6%B2%B3%E5%8D%97%E8%B7%AF%E4%B8%80%E6%AE%B5%20170%20%E8%99%9F%202%20%E6%A8%93%E4%B9%8B%201%EF%BC%88%E5%8F%B0%E4%B8%AD%E6%8D%B7%E9%81%8B%E6%96%87%E8%8F%AF%E9%AB%98%E4%B8%AD%E7%AB%99%E6%97%81%EF%BC%89&amp;ctz=Asia%2FTaipei" target="_blank" rel="noopener">Google 日曆 ↗</a><br><strong>地點：</strong><a href="https://www.google.com/maps/search/?api=1&amp;query=%E5%8F%B8%E5%89%B5%E4%BB%81%E5%92%8C%E5%8C%AF%E9%89%85%E8%A8%AD%E8%A8%88%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8%20%E5%8F%B0%E4%B8%AD%E5%B8%82%E8%A5%BF%E5%B1%AF%E5%8D%80%E6%B2%B3%E5%8D%97%E8%B7%AF%E4%B8%80%E6%AE%B5170%E8%99%9F2%E6%A8%93%E4%B9%8B1" target="_blank" rel="noopener">司創仁和匯鉅設計有限公司，市西屯區河南路一段 170 號 2 樓之 1（捷運文華高中站旁） 📍</a><br><strong>票價：</strong>免費入場<br><strong>帶什麼：</strong>自己慣用的原子筆或鋼筆</div><hr class="lang-divider" aria-label="English below"><div class="lang-block" lang="en"><div class="lang-label">English</div><h3 class="en-title">This weekend in : test-write 100 planners, free entry</h3><div class="en-cat"> · Planner test-writing</div><p class="lede-en"><strong>Bottom line:</strong> the finale runs 19–20 December with free entry; bring your own ballpoint or fountain pen and test-write 100 Japanese planners.</p><p>The 13th “100 Notebooks! Trial Writing Comparison” ends its Taiwan tour in , after Taipei and Yilan. Visitors can try Japanese planner samples and see the iMAT 100-notebook display wall. Paper, layout, lay-flat binding and ink colour are easier to judge by writing than by reading specs.</p></div><div class="tw-info" lang="en"><strong>When:</strong> <a href="#" class="add-cal" data-title="100 Planners Trial Writing — Finale" data-start="20261219" data-end="20261221" data-location="Si Chuang Ren He Hui Ju Design Co., 2F-1, No. 170, Sec. 1, Henan Rd., Xitun District, (by MRT Wen-Hua Senior High School Station)" data-desc="The 13th 100 Notebooks Trial Writing Comparison, finale, 19–20 Dec 2026, 11:00–17:00 daily. Free entry; bring your usual ballpoint or fountain pen. GSW " title="Add to calendar (.ics)">Sat 19 – Sun 20 December 2026, 11:00–17:00 📅</a> <a class="gcal" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=100%20Planners%20Trial%20Writing%20%E2%80%94%20%20Finale&amp;dates=20261219%2F20261221&amp;details=The%2013th%20100%20Notebooks%20Trial%20Writing%20Comparison%2C%20%20finale%2C%2019%E2%80%9320%20Dec%202026%2C%2011%3A00%E2%80%9317%3A00%20daily.%20Free%20entry%3B%20bring%20your%20usual%20ballpoint%20or%20fountain%20pen.%20GSW%20https%3A%2F%2Fgsw..dpdns.org%2F&amp;location=Si%20Chuang%20Ren%20He%20Hui%20Ju%20Design%20Co.%2C%202F-1%2C%20No.%20170%2C%20Sec.%201%2C%20Henan%20Rd.%2C%20Xitun%20District%2C%20%20%28by%20%20MRT%20Wen-Hua%20Senior%20High%20School%20Station%29&amp;ctz=Asia%2FTaipei" target="_blank" rel="noopener">Google Calendar ↗</a><br><strong>Where:</strong> <a href="https://www.google.com/maps/search/?api=1&amp;query=%E5%8F%B8%E5%89%B5%E4%BB%81%E5%92%8C%E5%8C%AF%E9%89%85%E8%A8%AD%E8%A8%88%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8%20%E5%8F%B0%E4%B8%AD%E5%B8%82%E8%A5%BF%E5%B1%AF%E5%8D%80%E6%B2%B3%E5%8D%97%E8%B7%AF%E4%B8%80%E6%AE%B5170%E8%99%9F2%E6%A8%93%E4%B9%8B1" target="_blank" rel="noopener">Si Chuang Ren He Hui Ju Design Co., 2F-1, No. 170, Sec. 1, Henan Rd., Xitun District, (by MRT Wen-Hua Senior High School Station) 📍</a><br><strong>Admission:</strong> free<br><strong>Bring:</strong> your usual ballpoint or fountain pen</div><div class="srcbox"><span lang="zh-Hant">出處：</span><div class="links"><a href="https://www.threads.com/@techo.tw/post/DhCPzEEFnvb" target="_blank" rel="noopener">百本手帳 Threads 2026-12-17 ↗</a><a href="https://www.threads.com/@naomiao77/post/Dg9Zv0Jo2vZ" target="_blank" rel="noopener">Naomiao Threads 2026-12-15 ↗</a><a href="https://www.threads.com/@test105_g/post/DgMoUJGn22p" target="_blank" rel="noopener">Threads 三場次海報 ↗</a><a href="https://www.facebook.com/zheng.xiu.juan.866747/posts/pfbid0UKettVq6pGpKDWqs6TJjJ1VzGNm4AW3zMwrbHwnj1DWwuAgZGUs4Tgh3zaH5HKrMl" target="_blank" rel="noopener">Facebook 場海報 ↗</a><a href="https://www.instagram.com/reel/DhDIh9rp9vo/" target="_blank" rel="noopener">Instagram iMAT 手帳牆 ↗</a><a href="https://yuhaoyun.world/blog/3610fe80-bc94-4186-af8a-a3734ac045d4" target="_blank" rel="noopener">yuhaoyun.world 台北場紀錄 ↗</a></div></div></article>
+<article class="tw-item tw-small"><span class="tw-badge">小新聞</span><div class="cat" lang="zh-Hant">・印章展</div><h3 lang="zh-Hant">印章遊樂園在興安分館，套色印章展到 12 月 31 日</h3><p class="lede" lang="zh-Hant"><strong>結論先行：</strong>臺中市立圖書館興安分館一樓中庭有套色印章展，12 月 1 日到 31 日，借書順路就能看、能蓋。</p><div class="lang-block" lang="zh-Hant"><div class="lang-label">中文</div><p>「印章遊樂園」由六街文具房合作，現場有 4 套特別設計的套色印章與蓋章小卡，還有自由體驗區可用印章與色筆在體驗紙上創作，完成可帶回家，也歡迎用自己的筆記本蓋章留念。</p></div><div class="tw-info" lang="zh-Hant"><strong>時間：</strong><a href="#" class="add-cal" data-title="印章遊樂園｜興安分館套色印章展" data-start="20261201" data-end="20270101" data-location="臺中市立圖書館興安分館 1F 中庭大廳，臺中市北屯區興安路一段 162 號" data-desc="臺中市立圖書館興安分館 1F 中庭「印章遊樂園」套色印章展，2026/12/01–31，配合圖書館開館，週一休館。可蓋章、自由體驗，也可用自己的筆記本蓋章留念。GSW 全球文具週報 " title="加入日曆 (.ics)">2026 年 12 月 1 日–12 月 31 日（配合圖書館開館，週一休館） 📅</a> <a class="gcal" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=%E5%8D%B0%E7%AB%A0%E9%81%8A%E6%A8%82%E5%9C%92%EF%BD%9C%E8%88%88%E5%AE%89%E5%88%86%E9%A4%A8%E5%A5%97%E8%89%B2%E5%8D%B0%E7%AB%A0%E5%B1%95&amp;dates=20261201%2F20270101&amp;details=%E8%87%BA%E4%B8%AD%E5%B8%82%E7%AB%8B%E5%9C%96%E6%9B%B8%E9%A4%A8%E8%88%88%E5%AE%89%E5%88%86%E9%A4%A8%201F%20%E4%B8%AD%E5%BA%AD%E3%80%8C%E5%8D%B0%E7%AB%A0%E9%81%8A%E6%A8%82%E5%9C%92%E3%80%8D%E5%A5%97%E8%89%B2%E5%8D%B0%E7%AB%A0%E5%B1%95%EF%BC%8C2026%2F12%2F01%E2%80%9331%EF%BC%8C%E9%85%8D%E5%90%88%E5%9C%96%E6%9B%B8%E9%A4%A8%E9%96%8B%E9%A4%A8%EF%BC%8C%E9%80%B1%E4%B8%80%E4%BC%91%E9%A4%A8%E3%80%82%E5%8F%AF%E8%93%8B%E7%AB%A0%E3%80%81%E8%87%AA%E7%94%B1%E9%AB%94%E9%A9%97%EF%BC%8C%E4%B9%9F%E5%8F%AF%E7%94%A8%E8%87%AA%E5%B7%B1%E7%9A%84%E7%AD%86%E8%A8%98%E6%9C%AC%E8%93%8B%E7%AB%A0%E7%95%99%E5%BF%B5%E3%80%82GSW%20%E5%85%A8%E7%90%83%E6%96%87%E5%85%B7%E9%80%B1%E5%A0%B1%20https%3A%2F%2Fgsw..dpdns.org%2F&amp;location=%E8%87%BA%E4%B8%AD%E5%B8%82%E7%AB%8B%E5%9C%96%E6%9B%B8%E9%A4%A8%E8%88%88%E5%AE%89%E5%88%86%E9%A4%A8%201F%20%E4%B8%AD%E5%BA%AD%E5%A4%A7%E5%BB%B3%EF%BC%8C%E8%87%BA%E4%B8%AD%E5%B8%82%E5%8C%97%E5%B1%AF%E5%8D%80%E8%88%88%E5%AE%89%E8%B7%AF%E4%B8%80%E6%AE%B5%20162%20%E8%99%9F&amp;ctz=Asia%2FTaipei" target="_blank" rel="noopener">Google 日曆 ↗</a><br><strong>地點：</strong><a href="https://www.google.com/maps/search/?api=1&amp;query=%E8%87%BA%E4%B8%AD%E5%B8%82%E7%AB%8B%E5%9C%96%E6%9B%B8%E9%A4%A8%E8%88%88%E5%AE%89%E5%88%86%E9%A4%A8%20%E8%87%BA%E4%B8%AD%E5%B8%82%E5%8C%97%E5%B1%AF%E5%8D%80%E8%88%88%E5%AE%89%E8%B7%AF%E4%B8%80%E6%AE%B5162%E8%99%9F" target="_blank" rel="noopener">臺中市立圖書館興安分館 1F 中庭大廳，臺中市北屯區興安路一段 162 號 📍</a></div><hr class="lang-divider" aria-label="English below"><div class="lang-block" lang="en"><div class="lang-label">English</div><h3 class="en-title">Stamp Playground at Xing'an Library until 31 December</h3><div class="en-cat"> · Stamp exhibition</div><p class="lede-en"><strong>Bottom line:</strong> a colour-layered stamp exhibition runs in the atrium of Xing'an Library in from 1 to 31 December — easy to see and try while borrowing books.</p><p>Presented with 6street stationery, the show offers four specially designed layered stamp sets with souvenir cards, plus a free activity area to stamp and draw on activity paper, or stamp your own notebook.</p></div><div class="tw-info" lang="en"><strong>When:</strong> <a href="#" class="add-cal" data-title="Stamp Playground at Xing&#x27;an Library" data-start="20261201" data-end="20270101" data-location="1F atrium, Xing&#x27;an Branch, Public Library, No. 162, Sec. 1, Xing&#x27;an Rd., Beitun District, " data-desc="Colour-layered stamp exhibition in the 1F atrium of Xing&#x27;an Branch, Public Library, 1–31 Dec 2026, during library hours (closed Mondays). GSW " title="Add to calendar (.ics)">1–31 December 2026, during library hours (closed Mondays) 📅</a> <a class="gcal" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Stamp%20Playground%20at%20Xing%27an%20Library&amp;dates=20261201%2F20270101&amp;details=Colour-layered%20stamp%20exhibition%20in%20the%201F%20atrium%20of%20Xing%27an%20Branch%2C%20%20Public%20Library%2C%201%E2%80%9331%20Dec%202026%2C%20during%20library%20hours%20%28closed%20Mondays%29.%20GSW%20https%3A%2F%2Fgsw..dpdns.org%2F&amp;location=1F%20atrium%2C%20Xing%27an%20Branch%2C%20%20Public%20Library%2C%20No.%20162%2C%20Sec.%201%2C%20Xing%27an%20Rd.%2C%20Beitun%20District%2C%20&amp;ctz=Asia%2FTaipei" target="_blank" rel="noopener">Google Calendar ↗</a><br><strong>Where:</strong> <a href="https://www.google.com/maps/search/?api=1&amp;query=%E8%87%BA%E4%B8%AD%E5%B8%82%E7%AB%8B%E5%9C%96%E6%9B%B8%E9%A4%A8%E8%88%88%E5%AE%89%E5%88%86%E9%A4%A8%20%E8%87%BA%E4%B8%AD%E5%B8%82%E5%8C%97%E5%B1%AF%E5%8D%80%E8%88%88%E5%AE%89%E8%B7%AF%E4%B8%80%E6%AE%B5162%E8%99%9F" target="_blank" rel="noopener">1F atrium, Xing'an Branch, Public Library, No. 162, Sec. 1, Xing'an Rd., Beitun District, 📍</a></div><div class="srcbox"><span lang="zh-Hant">出處：</span><div class="links"><a href="https://www..gov.tw/8868/8872/12026/3426269" target="_blank" rel="noopener">臺中市政府 2026-12-01 ↗</a><a href="https://www.6street.com.tw/zh-hant/blog/posts/banana-lin-6street-xstamper-quix-" target="_blank" rel="noopener">六街文具房 2026-11-06 ↗</a></div></div></article>
 </div></section>
 <section class="box" id="joke" aria-label="本週文具笑話 This Week's Stationery Joke"><div class="cat">AFTERPARTY｜本週文具漫畫</div><h2 lang="zh-Hant">鞋壞了，是買鋼筆的徵兆</h2><p lang="zh-Hant">像早期美國報紙的漫畫／joke 欄位，上下兩列、四格一列共八格，對話框在上、人物在下；這一欄選近日、這一週社群裡的文具笑話，附日期與來源。中文翻譯在上，橫線下保留英文原句。</p><div class="comic-strip"><div class="comic">
 <div class="panel"><div class="no">1</div><div class="bubble" lang="zh-Hant"><span class="who">傑尼斯低頭</span><p>「鞋壞了，鞋底開口笑了。」</p></div>${kongSVG("shoe")}</div>
@@ -533,14 +533,14 @@ section.box:target {
 <div class="panel"><div class="no">7</div><div class="bubble" lang="zh-Hant"><span class="who">傑尼斯</span><p>「但買哪一支，我可以。」</p></div>${kongSVG("pen")}</div>
 <div class="panel"><div class="no">8</div><div class="bubble" lang="zh-Hant"><span class="who">小書小聲問</span><p>「那我呢？」</p><span class="who">傑尼斯</span><p>「新筆，要配新本才好開始。」</p></div>${kongSVG("set")}</div>
 </div><div class="comic-foot" lang="zh-Hant">本週翻譯：我的鞋壞了，這是買一支新鋼筆的徵兆。</div></div><p lang="zh-Hant">同週另一句也很準，2026 年 12 月 14 日 9GAG 的標題說：「買文具，是一種和真的使用文具完全分開的興趣。」所以新筆記本的第一頁，常常比人生大事還難下筆。</p><hr class="lang-divider" aria-label="English originals below"><div lang="en"><div class="lang-label">English Originals</div><h3 class="en-title">My Shoes Are Broken — It's a Sign</h3><div class="joke-en"><p><strong>1. Genesis:</strong> “My shoe broke. The sole is smiling.”</p><p><strong>2. Xiao-Shu:</strong> “Just repair the shoe?”</p><p><strong>3. Genesis:</strong> “First ask: accident, or a sign?”</p><p><strong>4. Inner voice:</strong> “A sign. Buy a fountain pen.”</p><p><strong>5. Xiao-Shu:</strong> “You need shoes, not a pen.”</p><p><strong>6. Genesis, calmly:</strong> “I cannot control the shoe.”</p><p><strong>7. Genesis:</strong> “But I can choose which pen.”</p><p><strong>8. Xiao-Shu:</strong> “What about me?” <strong>Genesis:</strong> “A new pen starts better with a new notebook.”</p></div><p class="punchline">In stationery logic, every mishap can become permission for a new pen.</p></div><p class="joke-source"><span lang="zh-Hant">出處：Facebook Fountain Pen Enthusiasts，Mark Anthony Franco Amad，2026-12-15，<a href="https://www.facebook.com/groups/inkpen/permalink/4651845311628597/" target="_blank" rel="noopener">原文 ↗</a>；9GAG，2026-12-14。圖形主要生成為 Gemini。</span><br><span lang="en">Source: Facebook Fountain Pen Enthusiasts, Mark Anthony Franco Amad, 15 Dec 2026, <a href="https://www.facebook.com/groups/inkpen/permalink/4651845311628597/" target="_blank" rel="noopener">original ↗</a>; 9GAG, 14 Dec 2026. Graphics mainly generated with Gemini.</span></p></section>
-<section class="box" id="archive" aria-label="本週週報與歷史資料"><div class="cat">本週週報</div><h2>${esc(issue.label)}</h2><div class="week-range">${esc(issue.range)}</div><div class="week-meta">出刊日：${esc(issue.published)}（${esc(issue.publishedWeekday)}）<br>本期主題：${esc(issue.title)}<br>本期永久連結：<a href="${esc(issue.href)}">${esc(issue.href)}</a></div><h3>歷史週報</h3><table class="history-table"><caption>目前公開歷史資料共 ${ISSUES.length} 期，直接顯示如下，點週次即可回看該期週報。之後每週出刊會往下加一列。</caption><thead><tr><th scope="col">週次</th><th scope="col">日期範圍</th><th scope="col">出刊日</th><th scope="col">主題</th></tr></thead><tbody>${ISSUES.map((x,i)=>`<tr><td class="week"><a href="${x.href}">${x.label}</a>${x.id===latestIssue().id?'<br><span class="current-badge">本期</span>':''}</td><td class="date">${x.range}</td><td class="date">${x.published}</td><td>${x.title}</td></tr>`).join("")}</tbody></table></section>
+<section class="box" id="archive" aria-label="本週週報與歷史資料"><div class="cat">本週週報</div><h2>${esc(issue.label)}</h2><div class="week-range">${esc(issue.range)}</div><div class="week-meta">出刊日：${esc(issue.published)}（${esc(issue.publishedWeekday)}）<br>本期主題：${esc(issue.title)}<br>本期永久連結：<a href="${esc(issue.href)}">${esc(issue.href)}</a></div><h3>歷史週報</h3><table class="history-table"><caption>目前公開歷史資料共 ${ISSUES.length} 期，直接顯示如下，點週次即可回看該期週報。之後每週出刊會往下加一列。</caption><thead><tr><th scope="col">週次</th><th scope="col">日期範圍</th><th scope="col">出刊日</th><th scope="col">主題</th></tr></thead><tbody>${ISSUES.map((x,i)=>`<tr><td class="week"><a href="${x.href}">${x.label}</a>${x.id===latestIssue.id?'<br><span class="current-badge">本期</span>':''}</td><td class="date">${x.range}</td><td class="date">${x.published}</td><td>${x.title}</td></tr>`).join("")}</tbody></table></section>
 <section class="box" id="feedback"><div class="cat">此週心得與我們分享｜Share Your Thoughts</div><h2 lang="zh-Hant">寫下你的心得，寄到 Muse</h2><p lang="en">Share what stood out this week.</p><hr class="lang-divider">
 <p lang="zh-Hant">你看完這週的全球文具動向，有什麼想法、想進的商品、想辦的試寫活動，或想糾正的地方，都可以寫在下面。</p>
 ${sent?'<div class="success">已收到，謝謝你分享。</div>':''}
 <form method="post" action="/feedback"><input type="hidden" name="issue" value="${esc(issue.id)}"><input type="hidden" name="return_to" value="${esc(canonicalPath)}">
 <label for="name">你的名字或暱稱（可留空）</label><input id="name" name="name" type="text" maxlength="80" autocomplete="name">
 <label for="contact">聯絡方式（可留空，方便回覆）</label><input id="contact" name="contact" type="text" maxlength="160" autocomplete="email">
-<label for="message">此週心得</label><textarea id="message" name="message" maxlength="4000" required placeholder="例如：這週最有感的是……，我希望 iPaper 可以……"></textarea>
+<label for="message">此週心得</label><textarea id="message" name="message" maxlength="4000" required placeholder="例如：這週最有感的是……，我希望 可以……"></textarea>
 <input class="hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
 <button type="submit">送出心得給 Muse</button>
 <p class="note">請不要填密碼、證件號碼或付款資料。</p>
@@ -553,102 +553,102 @@ ${sent?'<div class="success">已收到，謝謝你分享。</div>':''}
 <li>本週報由 AI 自動書寫整理；錯誤公開更正，付費或業配若有必須揭露，本期沒有。</li></ol></section>
 </div></div></main><footer>GSW 全球文具週報（Global Stationery Weekly）。使用開源架站，所有資訊從網路上取得，AI 自動書寫。</footer>
 <script>
-(function(){
-  var btns = document.querySelectorAll('.lang-switch button');
-  btns.forEach(function(btn){
-    btn.addEventListener('click', function(){
-      var mode = btn.getAttribute('data-mode');
-      document.body.classList.remove('mode-zh', 'mode-en');
-      if (mode === 'zh') document.body.classList.add('mode-zh');
-      if (mode === 'en') document.body.classList.add('mode-en');
-      btns.forEach(function(b){ b.classList.toggle('active', b === btn); });
-    });
-  });
-})();
+(function{
+ var btns = document.querySelectorAll('.lang-switch button');
+ btns.forEach(function(btn){
+ btn.addEventListener('click', function{
+ var mode = btn.getAttribute('data-mode');
+ document.body.classList.remove('mode-zh', 'mode-en');
+ if (mode === 'zh') document.body.classList.add('mode-zh');
+ if (mode === 'en') document.body.classList.add('mode-en');
+ btns.forEach(function(b){ b.classList.toggle('active', b === btn); });
+ });
+ });
+});
 </script>
 <script>
-(function(){
-  function esc(s){ return (s||'').replace(/\\\\/g,'\\\\\\\\').replace(/\\n/g,'\\\\n').replace(/,/g,'\\\\,').replace(/;/g,'\\\\;'); }
-  document.addEventListener('click', function(e){
-    var el = e.target.closest('.add-cal');
-    if (!el) return;
-    e.preventDefault();
-    var title = el.getAttribute('data-title') || '文具活動';
-    var start = el.getAttribute('data-start') || '';
-    var end = el.getAttribute('data-end') || start;
-    var loc = el.getAttribute('data-location') || '';
-    var desc = el.getAttribute('data-desc') || '';
-    var isDateOnly = /^\\d{8}$/.test(start);
-    var dtStart = isDateOnly ? ('DTSTART;VALUE=DATE:' + start) : ('DTSTART;TZID=Asia/Taipei:' + start);
-    var dtEnd = isDateOnly ? ('DTEND;VALUE=DATE:' + end) : ('DTEND;TZID=Asia/Taipei:' + end);
-    var ics = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'PRODID:-//GSW//Global Stationery Weekly//ZH',
-      'BEGIN:VEVENT',
-      dtStart,
-      dtEnd,
-      'SUMMARY:' + esc(title),
-      'LOCATION:' + esc(loc),
-      'DESCRIPTION:' + esc(desc),
-      'END:VEVENT',
-      'END:VCALENDAR'
-    ].join('\\r\\n');
-    var blob = new Blob([ics], {type: 'text/calendar;charset=utf-8'});
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = (title.replace(/[\\\\/:*?"<>|]/g, '_') || 'event') + '.ics';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
-  });
-})();
+(function{
+ function esc(s){ return (s||'').replace(/\\\\/g,'\\\\\\\\').replace(/\\n/g,'\\\\n').replace(/,/g,'\\\\,').replace(/;/g,'\\\\;'); }
+ document.addEventListener('click', function(e){
+ var el = e.target.closest('.add-cal');
+ if (!el) return;
+ e.preventDefault;
+ var title = el.getAttribute('data-title') || '文具活動';
+ var start = el.getAttribute('data-start') || '';
+ var end = el.getAttribute('data-end') || start;
+ var loc = el.getAttribute('data-location') || '';
+ var desc = el.getAttribute('data-desc') || '';
+ var isDateOnly = /^\\d{8}$/.test(start);
+ var dtStart = isDateOnly ? ('DTSTART;VALUE=DATE:' + start) : ('DTSTART;TZID=Asia/Taipei:' + start);
+ var dtEnd = isDateOnly ? ('DTEND;VALUE=DATE:' + end) : ('DTEND;TZID=Asia/Taipei:' + end);
+ var ics = [
+ 'BEGIN:VCALENDAR',
+ 'VERSION:2.0',
+ 'PRODID:-//GSW//Global Stationery Weekly//ZH',
+ 'BEGIN:VEVENT',
+ dtStart,
+ dtEnd,
+ 'SUMMARY:' + esc(title),
+ 'LOCATION:' + esc(loc),
+ 'DESCRIPTION:' + esc(desc),
+ 'END:VEVENT',
+ 'END:VCALENDAR'
+ ].join('\\r\\n');
+ var blob = new Blob([ics], {type: 'text/calendar;charset=utf-8'});
+ var a = document.createElement('a');
+ a.href = URL.createObjectURL(blob);
+ a.download = (title.replace(/[\\\\/:*?"<>|]/g, '_') || 'event') + '.ics';
+ document.body.appendChild(a);
+ a.click;
+ document.body.removeChild(a);
+ setTimeout(function{ URL.revokeObjectURL(a.href); }, 1000);
+ });
+});
 </script>
 <script>
-(function(){
-  var navLinks = document.querySelectorAll('.nav-links a');
-  function setActive(hash) {
-    navLinks.forEach(function(a){
-      a.classList.toggle('active', a.getAttribute('href') === hash);
-    });
-  }
-  navLinks.forEach(function(a){
-    a.addEventListener('click', function(){
-      setActive(a.getAttribute('href'));
-    });
-  });
-  window.addEventListener('hashchange', function(){
-    setActive(location.hash);
-  });
-  if (location.hash) setActive(location.hash);
-})();
+(function{
+ var navLinks = document.querySelectorAll('.nav-links a');
+ function setActive(hash) {
+ navLinks.forEach(function(a){
+ a.classList.toggle('active', a.getAttribute('href') === hash);
+ });
+ }
+ navLinks.forEach(function(a){
+ a.addEventListener('click', function{
+ setActive(a.getAttribute('href'));
+ });
+ });
+ window.addEventListener('hashchange', function{
+ setActive(location.hash);
+ });
+ if (location.hash) setActive(location.hash);
+});
 </script>
 </body></html>`;
 }
-function archivePage(){const items=ISSUES.map(x=>`<li><a href="${x.href}">${x.label}｜${x.range}</a><span class="meta">出刊日 ${x.published}｜${x.window}<br>${x.title}</span></li>`).join("");return `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>歷史週報｜GSW 全球文具週報</title><meta name="description" content="GSW 全球文具週報歷史週報，依週期查詢過去每一期。"><link rel="canonical" href="https://gsw.ipaper.dpdns.org/archive"><meta property="og:type" content="website"><meta property="og:site_name" content="GSW 全球文具週報"><meta property="og:title" content="歷史週報｜GSW 全球文具週報"><meta property="og:description" content="GSW 全球文具週報歷史週報，依週期查詢過去每一期。"><meta property="og:url" content="https://gsw.ipaper.dpdns.org/archive"><meta name="twitter:card" content="summary"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet"><style>body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:#f7f3ea;color:#1c1a17;line-height:1.75}header{background:#171512;color:#f7f3ea;padding:28px 20px;text-align:center}.kicker{letter-spacing:.35em;font-size:12px;color:#c9a86a}h1{margin:6px 0;font-family:"Noto Serif TC","Songti TC",serif;font-weight:900}main{max-width:820px;margin:0 auto;padding:28px 18px 48px}.box{background:#fffdf7;border:1px solid #ddd2bd;padding:22px}.history{list-style:none;margin:0;padding:0}.history li{border-top:1px solid #ddd2bd;padding:16px 0}.history a{color:#8a5a12;font-size:20px;font-weight:700}.meta{display:block;font-family:"Noto Sans TC",sans-serif;font-size:14px;color:#6b6252;margin-top:4px}</style></head><body><header><div class="kicker">GSW · GLOBAL STATIONERY WEEKLY</div><h1>歷史週報</h1><div>依週期查詢過去每一期</div></header><main><section class="box"><p>目前公開歷史資料共 ${ISSUES.length} 期。點選週期即可回看該期完整週報。</p><ul class="history">${items}</ul><p><a href="/">← 回最新一期週報</a></p></section></main></body></html>`}
+function archivePage{const items=ISSUES.map(x=>`<li><a href="${x.href}">${x.label}｜${x.range}</a><span class="meta">出刊日 ${x.published}｜${x.window}<br>${x.title}</span></li>`).join("");return `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>歷史週報｜GSW 全球文具週報</title><meta name="description" content="GSW 全球文具週報歷史週報，依週期查詢過去每一期。"><link rel="canonical" href=""><meta property="og:type" content="website"><meta property="og:site_name" content="GSW 全球文具週報"><meta property="og:title" content="歷史週報｜GSW 全球文具週報"><meta property="og:description" content="GSW 全球文具週報歷史週報，依週期查詢過去每一期。"><meta property="og:url" content=""><meta name="twitter:card" content="summary"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet"><style>body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:#f7f3ea;color:#1c1a17;line-height:1.75}header{background:#171512;color:#f7f3ea;padding:28px 20px;text-align:center}.kicker{letter-spacing:.35em;font-size:12px;color:#c9a86a}h1{margin:6px 0;font-family:"Noto Serif TC","Songti TC",serif;font-weight:900}main{max-width:820px;margin:0 auto;padding:28px 18px 48px}.box{background:#fffdf7;border:1px solid #ddd2bd;padding:22px}.history{list-style:none;margin:0;padding:0}.history li{border-top:1px solid #ddd2bd;padding:16px 0}.history a{color:#8a5a12;font-size:20px;font-weight:700}.meta{display:block;font-family:"Noto Sans TC",sans-serif;font-size:14px;color:#6b6252;margin-top:4px}</style></head><body><header><div class="kicker">GSW · GLOBAL STATIONERY WEEKLY</div><h1>歷史週報</h1><div>依週期查詢過去每一期</div></header><main><section class="box"><p>目前公開歷史資料共 ${ISSUES.length} 期。點選週期即可回看該期完整週報。</p><ul class="history">${items}</ul><p><a href="/">← 回最新一期週報</a></p></section></main></body></html>`}
 // One renderer per issue id. A new issue adds its own entry here; old entries stay.
 const ISSUE_RENDERERS={"2026-12-18":issue20261218Page};
-function notFoundPage(){return `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>找不到這一頁｜GSW 全球文具週報</title><meta name="robots" content="noindex"></head><body style="margin:0;font-family:sans-serif;background:#f7f3ea;color:#1c1a17;line-height:1.75"><main style="max-width:680px;margin:0 auto;padding:48px 20px"><h1>找不到這一頁</h1><p>這一頁不存在，或這一期週報還沒有出刊。</p><p><a href="/">回最新一期週報</a>｜<a href="/archive">歷史週報查詢</a></p></main></body></html>`}
+function notFoundPage{return `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>找不到這一頁｜GSW 全球文具週報</title><meta name="robots" content="noindex"></head><body style="margin:0;font-family:sans-serif;background:#f7f3ea;color:#1c1a17;line-height:1.75"><main style="max-width:680px;margin:0 auto;padding:48px 20px"><h1>找不到這一頁</h1><p>這一頁不存在，或這一期週報還沒有出刊。</p><p><a href="/">回最新一期週報</a>｜<a href="/archive">歷史週報查詢</a></p></main></body></html>`}
 const htmlHeaders={"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=60"};
 export default{async fetch(req,env){const u=new URL(req.url);
 if(u.pathname==="/health"&&req.method==="GET")return new Response("ok",{headers:{"content-type":"text/plain"}});
-if(u.pathname==="/"&&req.method==="GET"){const issue=latestIssue();return new Response(ISSUE_RENDERERS[issue.id]({issue,sent:u.searchParams.get("sent")==="1",canonicalPath:"/"}),{headers:htmlHeaders});}
-if(u.pathname==="/archive"&&req.method==="GET")return new Response(archivePage(),{headers:htmlHeaders});
+if(u.pathname==="/"&&req.method==="GET"){const issue=latestIssue;return new Response(ISSUE_RENDERERS[issue.id]({issue,sent:u.searchParams.get("sent")==="1",canonicalPath:"/"}),{headers:htmlHeaders});}
+if(u.pathname==="/archive"&&req.method==="GET")return new Response(archivePage,{headers:htmlHeaders});
 if(u.pathname==="/archive/"&&req.method==="GET")return Response.redirect(u.origin+"/archive",301);
-if(u.pathname.startsWith("/archive/")&&req.method==="GET"){const id=decodeURIComponent(u.pathname.slice(9));const issue=issueById(id);if(!issue||!ISSUE_RENDERERS[id])return new Response(notFoundPage(),{status:404,headers:htmlHeaders});return new Response(ISSUE_RENDERERS[id]({issue,sent:u.searchParams.get("sent")==="1",canonicalPath:issue.href}),{headers:htmlHeaders});}
+if(u.pathname.startsWith("/archive/")&&req.method==="GET"){const id=decodeURIComponent(u.pathname.slice(9));const issue=issueById(id);if(!issue||!ISSUE_RENDERERS[id])return new Response(notFoundPage,{status:404,headers:htmlHeaders});return new Response(ISSUE_RENDERERS[id]({issue,sent:u.searchParams.get("sent")==="1",canonicalPath:issue.href}),{headers:htmlHeaders});}
 if(u.pathname==="/feedback"&&req.method==="POST"){
- const f=await req.formData();
- const issueId=String(f.get("issue")||latestIssue().id);
+ const f=await req.formData;
+ const issueId=String(f.get("issue")||latestIssue.id);
  const issue=issueById(issueId);
  if(!issue)return new Response("心得期別不正確，請回週報頁重新送出。",{status:400,headers:{"content-type":"text/plain; charset=utf-8"}});
  const returnTo=[issue.href,"/"].includes(String(f.get("return_to")||""))?String(f.get("return_to")):issue.href;
  if(String(f.get("website")||""))return Response.redirect(u.origin+returnTo+"?sent=1#feedback",303);
- const message=String(f.get("message")||"").trim().slice(0,4000);
+ const message=String(f.get("message")||"").trim.slice(0,4000);
  if(!message)return new Response("心得不能空白，請回上一頁填寫。",{status:400,headers:{"content-type":"text/plain; charset=utf-8"}});
- const item={at:new Date().toISOString(),week:issue.id,issueNo:issue.issueNo,name:String(f.get("name")||"").trim().slice(0,80),contact:String(f.get("contact")||"").trim().slice(0,160),message,ua:req.headers.get("user-agent")||"",to:"owner@example.com",status:"pending"};
- const key="feedback:"+item.at+":"+crypto.randomUUID();
+ const item={at:new Date.toISOString,week:issue.id,issueNo:issue.issueNo,name:String(f.get("name")||"").trim.slice(0,80),contact:String(f.get("contact")||"").trim.slice(0,160),message,ua:req.headers.get("user-agent")||"",to:"owner@example.com",status:"pending"};
+ const key="feedback:"+item.at+":"+crypto.randomUUID;
  await env.FEEDBACK.put(key,JSON.stringify(item));
  return Response.redirect(u.origin+returnTo+"?sent=1#feedback",303);
 }
-return new Response(notFoundPage(),{status:404,headers:htmlHeaders});}};
+return new Response(notFoundPage,{status:404,headers:htmlHeaders});}};
