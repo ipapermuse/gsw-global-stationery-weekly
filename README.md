@@ -1,6 +1,9 @@
 # GSW — Global Stationery Weekly
 # GSW 全球文具週報
 
+
+![banner](banner.png)
+
 **Company website / 公司網站:** [iPapershop](https://ipapershop.com.tw) — built by iPaper®, Taichung, Taiwan (24.183177, 120.647252). / 由台灣台中 iPaper® 製作（店面 GPS：24.183177, 120.647252）。
 
 **Live site / 線上網站:** https://gsw.ipaper.dpdns.org/
@@ -95,3 +98,6 @@ iPaper® 是台灣註冊商標。本倉庫的程式與方法可以學習、仿�
 名稱與標誌不得用來暗示背書，也不得以該名稱經營店面。
 
 Company website / 公司網站: https://ipapershop.com.tw
+
+## Value / 價值
+Saves manual research and setup time; bilingual, reusable by other shops and makers. / 省人工查資料與設定時間，中英雙語，其他店家與創作者可套用。
